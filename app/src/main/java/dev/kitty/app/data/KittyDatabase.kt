@@ -193,7 +193,7 @@ abstract class KittyDatabase : RoomDatabase() {
         const val SCHEMA_VERSION = 29
 
         val file: File
-            get() = KnownPaths.moduleRoot.resolve(FILE_NAME).toFile()
+            get() = KnownPaths.databaseFile.toFile()
 
         init {
             BackupCoordinator.beforeDatabaseReplace = { close() }

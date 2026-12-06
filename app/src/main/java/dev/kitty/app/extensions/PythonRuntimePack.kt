@@ -36,7 +36,7 @@ object PythonRuntimePack : ExtensionPack {
     @Volatile private var mountedRuntime: MountedPythonRuntime? = null
 
     private val baseDir: File
-        get() = KnownPaths.moduleRoot.resolve("extensions/$ID").toFile()
+        get() = KnownPaths.runtimeRoot.resolve("extensions/$ID").toFile()
 
     override fun installDir(): File = baseDir
 

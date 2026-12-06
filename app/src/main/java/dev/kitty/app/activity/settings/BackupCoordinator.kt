@@ -8,6 +8,7 @@ import dev.kitty.app.extensions.ExtensionPacks
 import dev.kitty.app.utils.HostInfo
 import dev.kitty.app.utils.restartHost
 import dev.kitty.app.utils.serialization.DefaultJson
+import dev.kitty.app.utils.fs.KnownPaths
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.File
@@ -190,12 +191,15 @@ object BackupCoordinator {
             beforeDatabaseReplace?.invoke()
             val root = storageRoot(context)
             root.deleteRecursively()
+            // The Room database and the legacy private root live outside the managed root.
+            KnownPaths.databaseFile.toFile().parentFile?.deleteRecursively()
+            KnownPaths.privateRoot.toFile().deleteRecursively()
             // Runtime artifacts kept outside the managed root.
             File(HostInfo.application.dataDir, ".kitty-native").deleteRecursively()
             File(HostInfo.application.codeCacheDir, "generated_proxy_classes").deleteRecursively()
         }
 
-    fun storageRoot(context: Context): File = File(context.filesDir, "kitty")
+    fun storageRoot(context: Context): File = KnownPaths.moduleRoot.toFile()
 
     private fun manifestJson(
         context: Context,

@@ -442,7 +442,7 @@ class LinuxEnvironmentManager(
 
         private fun defaultNativeSnapshot(): EnvironmentSnapshot {
             val workingDirectory =
-                KnownPaths.moduleRoot.resolve("agent/environment/native").toFile().apply {
+                KnownPaths.runtimeRoot.resolve("agent/environment/native").toFile().apply {
                     mkdirs()
                 }
             return EnvironmentSnapshot(

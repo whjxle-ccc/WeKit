@@ -18,6 +18,7 @@ import android.system.OsConstants
 import android.util.LruCache
 import androidx.exifinterface.media.ExifInterface
 import dev.kitty.app.utils.WeLogger
+import dev.kitty.app.utils.fs.KnownPaths
 import dev.kitty.app.utils.fs.asPath
 import java.io.File
 import java.io.FileDescriptor
@@ -390,7 +391,7 @@ object KittyLivePhotoBackend {
                 // invalidated.
                 //        EXIF save changes JPEG length: rebuild XMP/MPF afterwards. Stage privately
                 //        because ExifInterface's own temporary files need not have a media suffix.
-                val privateDirectory = File(context.filesDir, "kitty/livephoto")
+                val privateDirectory = KnownPaths.moduleRoot.resolve("livephoto").toFile()
                 if (!privateDirectory.isDirectory && !privateDirectory.mkdirs()) {
                     fail(INVALID_OUTPUT, "Cannot create private live-photo staging directory")
                 }
