@@ -98,10 +98,6 @@ miuix-ui = { module = "top.yukonga.miuix.kmp:miuix-ui-android", version.ref = "m
 miuix-blur = { module = "top.yukonga.miuix.kmp:miuix-blur-android", version.ref = "miuix" }
 miuix-shader = { module = "top.yukonga.miuix.kmp:miuix-shader-android", version.ref = "miuix-shader-version" }
 miuix-nav = { module = "top.yukonga.miuix.kmp:miuix-nav-android", version.ref = "miuix" }
-materialkolor = { module = "com.materialkolor:material-kolor", version.ref = "materialkolor" }
-# material-kolor 5.0.1 的 ktx 层引用 scheme/palettes 包，但传递依赖解析到的旧版只有 dynamiccolor 包，
-# 运行时会 NoClassDefFoundError；显式声明把两个 artifact 钉在同一版本。
-material-color-utilities = { module = "com.materialkolor:material-color-utilities", version.ref = "materialkolor" }
 coil = { module = "io.coil-kt.coil3:coil", version.ref = "coil" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 coil-gif = { module = "io.coil-kt.coil3:coil-gif", version.ref = "coil" }

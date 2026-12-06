@@ -6,8 +6,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.materialkolor.PaletteStyle
-import com.materialkolor.dynamiccolor.ColorSpec
 import dev.kitty.app.constants.Preferences
 import dev.kitty.app.data.KvStore
 import dev.kitty.app.ui.utils.theme.ThemeSettings.colorSpec
@@ -48,16 +46,16 @@ enum class PageTransitionAnimation {
  * Palette generation style. Only the four styles represented by [supportsSpec2025] honor Spec2025;
  * the rest fall back to Spec2021.
  */
-enum class AppPaletteStyle(val displayName: String, val materialKolor: PaletteStyle) {
-    TONAL_SPOT("Tonal Spot", PaletteStyle.TonalSpot),
-    NEUTRAL("Neutral", PaletteStyle.Neutral),
-    VIBRANT("Vibrant", PaletteStyle.Vibrant),
-    EXPRESSIVE("Expressive", PaletteStyle.Expressive),
-    RAINBOW("Rainbow", PaletteStyle.Rainbow),
-    FRUIT_SALAD("Fruit Salad", PaletteStyle.FruitSalad),
-    MONOCHROME("Monochrome", PaletteStyle.Monochrome),
-    FIDELITY("Fidelity", PaletteStyle.Fidelity),
-    CONTENT("Content", PaletteStyle.Content);
+enum class AppPaletteStyle(val displayName: String) {
+    TONAL_SPOT("Tonal Spot"),
+    NEUTRAL("Neutral"),
+    VIBRANT("Vibrant"),
+    EXPRESSIVE("Expressive"),
+    RAINBOW("Rainbow"),
+    FRUIT_SALAD("Fruit Salad"),
+    MONOCHROME("Monochrome"),
+    FIDELITY("Fidelity"),
+    CONTENT("Content");
 
     val supportsSpec2025: Boolean
         get() = this == TONAL_SPOT || this == NEUTRAL || this == VIBRANT || this == EXPRESSIVE
@@ -68,9 +66,9 @@ enum class AppPaletteStyle(val displayName: String, val materialKolor: PaletteSt
 }
 
 /** Material color specification version. */
-enum class AppColorSpec(val displayName: String, val materialKolor: ColorSpec.SpecVersion) {
-    SPEC_2021("Material 3 (2021)", ColorSpec.SpecVersion.SPEC_2021),
-    SPEC_2025("Expressive (2025)", ColorSpec.SpecVersion.SPEC_2025);
+enum class AppColorSpec(val displayName: String) {
+    SPEC_2021("Material 3 (2021)"),
+    SPEC_2025("Expressive (2025)");
 
     companion object {
         fun fromName(value: String?) = entries.find { it.name == value } ?: SPEC_2025
