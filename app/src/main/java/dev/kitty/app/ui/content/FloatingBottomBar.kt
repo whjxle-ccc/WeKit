@@ -669,7 +669,7 @@ fun <T> FloatingBottomBar(
                                     }
                             }
                             .clip(pillShape)
-                            .background(colors.indicatorColor.copy(alpha = 0.15f), pillShape)
+                            .background(colors.indicatorColor.copy(alpha = 0.10f), pillShape)
                             .height(56.dp)
                             .width(tabWidthDp),
                     // Force start alignment for the Box container to prevent centering

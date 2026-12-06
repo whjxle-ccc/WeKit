@@ -81,7 +81,6 @@ import dev.kitty.app.i18n.LocalLocalizedContext
 import dev.kitty.app.i18n.LocaleProvider
 import dev.kitty.app.ui.animation.predictiveback.kittyNavTransition
 import dev.kitty.app.ui.content.FloatingBottomBar
-import dev.kitty.app.ui.content.FloatingBottomBarMode
 import dev.kitty.app.ui.content.FloatingBottomBarDefaults
 import dev.kitty.app.ui.content.m3.BaseWidget
 import dev.kitty.app.ui.content.m3.ExpressiveCollapsingTopAppBar
@@ -351,8 +350,6 @@ private fun MainPagerScreen(
 
         FloatingBottomBar(
             items = TAB_ITEMS,
-            // 排查用：暂时避开 LiquidGlass 分支，确认圆斑是否消失。
-            mode = FloatingBottomBarMode.Blur,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = barBottomPadding),
             selectedIndex = { pagerState.targetPage },
             onSelected = { scope.launch { pagerState.springAnimateToPage(it) } },
