@@ -50,6 +50,7 @@ def check_apk(
     expected_apk_sha256=None,
     allow_embedded_payload=False,
     expected_app_apk=None,
+    allow_guard_strings=False,
 ):
     with zipfile.ZipFile(apk) as archive:
         names = archive.namelist()
@@ -75,9 +76,10 @@ def check_apk(
         assert not any(name.endswith("/libkitty_native.so") for name in names), "business JNI in public bootstrap"
         for name in names:
             assert "frida" not in name.lower() and "gum-js-loop" not in name.lower(), "Frida artifact name shipped"
-        for name in ("lib/arm64-v8a/libkitty_loader.so", "lib/arm64-v8a/libkitty_zygisk.so"):
-            native = archive.read(name).lower()
-            assert b"frida" not in native and b"gum-js-loop" not in native, f"Frida marker shipped in {name}"
+        if not allow_guard_strings:
+            for name in ("lib/arm64-v8a/libkitty_loader.so", "lib/arm64-v8a/libkitty_zygisk.so"):
+                native = archive.read(name).lower()
+                assert b"frida" not in native and b"gum-js-loop" not in native, f"Frida marker shipped in {name}"
         assert archive.read("META-INF/xposed/java_init.list").decode().strip() == "dev.kitty.app.bootstrap.loader.entry.lxp.LxpHookEntry"
         props = dict(line.split('=', 1) for line in archive.read("module.prop").decode().splitlines() if '=' in line and not line.startswith('#'))
         assert props["id"] == "kitty_zygisk"
@@ -200,6 +202,11 @@ def main():
     parser.add_argument("--expected-apk-sha256", default=os.environ.get("KITTY_BOOTSTRAP_APK_SHA256"))
     parser.add_argument("--allow-nonproduction-signer", action="store_true")
     parser.add_argument("--embedded-payload", action="store_true")
+    parser.add_argument(
+        "--allow-guard-strings",
+        action="store_true",
+        help="local builds skip O-MVLL, so the loader keeps its anti-Frida guard literals",
+    )
     parser.add_argument("--expected-app-apk", type=Path)
     args = parser.parse_args()
     tools = args.build_tools
@@ -216,6 +223,7 @@ def main():
             args.expected_apk_sha256,
             args.embedded_payload,
             args.expected_app_apk.resolve() if args.expected_app_apk else None,
+            args.allow_guard_strings,
         )
         if args.check_installer:
             check_installer(apk.resolve())
