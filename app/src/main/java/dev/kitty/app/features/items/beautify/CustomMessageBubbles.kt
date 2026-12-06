@@ -33,6 +33,9 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
+import android.animation.AnimatorSet
+import android.animation.ObjectAnimator
+import android.animation.StateListAnimator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,6 +66,7 @@ import dev.kitty.app.i18n.localizedString
 import dev.kitty.app.ui.content.AlertDialogContent
 import dev.kitty.app.ui.content.Button
 import dev.kitty.app.ui.content.DefaultColumn
+import dev.kitty.app.ui.content.m3.SwitchWidget
 import dev.kitty.app.ui.content.IconButton
 import dev.kitty.app.ui.content.TextButton
 import dev.kitty.app.ui.content.WeColorField
@@ -165,6 +169,18 @@ object CustomMessageBubbles : ClickableFeature(), WeChatMessageViewApi.ICreateVi
     private var bgThatDark by prefOption("custom_bubbles_bg_that_dark", "#00000000")
     private var bgThisLight by prefOption("custom_bubbles_bg_this_light", "#00000000")
     private var bgThisDark by prefOption("custom_bubbles_bg_this_dark", "#00000000")
+
+    private var pressScaleEnabled by prefOption("custom_bubbles_press_scale", false)
+
+    // Press feedback tuning: [PRESS_REF_HEIGHT_PX] is the bubble height that still gets the full
+    // effect, taller bubbles shrink proportionally less, and [PRESS_FACTOR_CAP] keeps every bubble
+    // with a visible minimum response (about 4.75%).
+    private const val PRESS_REF_HEIGHT_PX = 600f
+    private const val PRESS_MAX_SHRINK = 0.05f
+    private const val PRESS_FACTOR_CAP = 0.95f
+    private const val PRESS_DURATION_MS = 100L
+    private const val PRESS_ATTACHED_TAG = 0x7e4b17_02
+    private const val PRESS_HEIGHT_TAG = 0x7e4b17_03
 
     // A nine-patch source must keep at least one interior pixel once the marker border is stripped.
     private const val MIN_BUBBLE_SIZE_PX = 3
@@ -310,7 +326,73 @@ object CustomMessageBubbles : ClickableFeature(), WeChatMessageViewApi.ICreateVi
         }
     }
 
+    /**
+     * Press feedback for ordinary bubbles. WeChat leaves these views without a state animator, so a
+     * long press gives no visual answer at all. A [StateListAnimator] is driven by the framework on
+     * `state_pressed`, which keeps the bubble's own click and long-click handling untouched — unlike
+     * an `OnTouchListener`, which would have to decide when to swallow the event.
+     *
+     * Red packet and transfer cards are deliberately excluded: they never reach `applyBubble`, and
+     * scaling a whole card reads as a layout glitch rather than feedback.
+     */
+    private fun attachPressScale(bubbleView: View) {
+        if (!pressScaleEnabled || bubbleView.getTag(PRESS_ATTACHED_TAG) != null) return
+        // A bubble that already animates on press belongs to WeChat.
+        if (bubbleView.stateListAnimator != null) return
+        bubbleView.setTag(PRESS_ATTACHED_TAG, true)
+        bubbleView.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
+            override fun onLayoutChange(
+                view: View,
+                left: Int,
+                top: Int,
+                right: Int,
+                bottom: Int,
+                oldLeft: Int,
+                oldTop: Int,
+                oldRight: Int,
+                oldBottom: Int,
+            ) {
+                val height = bottom - top
+                // Replacing the animator while pressed cancels the running one and leaves the bubble
+                // stuck scaled until its pressed state changes again, so wait for the next layout.
+                if (height <= 0 || view.isPressed || height == view.getTag(PRESS_HEIGHT_TAG)) return
+                view.setTag(PRESS_HEIGHT_TAG, height)
+                view.stateListAnimator = pressScaleAnimator(view, height)
+            }
+        })
+        // The row may already be laid out by the time we bind; seed it so the first press works.
+        val initialHeight = bubbleView.height
+        if (initialHeight > 0) {
+            bubbleView.setTag(PRESS_HEIGHT_TAG, initialHeight)
+            bubbleView.stateListAnimator = pressScaleAnimator(bubbleView, initialHeight)
+        }
+    }
+
+    private fun pressScaleAnimator(view: View, height: Int): StateListAnimator {
+        val scale = 1f - PRESS_MAX_SHRINK * minOf(PRESS_REF_HEIGHT_PX / height, PRESS_FACTOR_CAP)
+        val pressed = AnimatorSet().apply {
+            playTogether(
+                ObjectAnimator.ofFloat(view, "scaleX", scale),
+                ObjectAnimator.ofFloat(view, "scaleY", scale),
+            )
+            duration = PRESS_DURATION_MS
+        }
+        val released = AnimatorSet().apply {
+            playTogether(
+                ObjectAnimator.ofFloat(view, "scaleX", 1f),
+                ObjectAnimator.ofFloat(view, "scaleY", 1f),
+            )
+            duration = PRESS_DURATION_MS
+        }
+        return StateListAnimator().apply {
+            addState(intArrayOf(android.R.attr.state_pressed), pressed)
+            addState(intArrayOf(), released)
+        }
+    }
+
     private fun applyBubble(bubbleView: View, isSelfSender: Boolean) {
+        attachPressScale(bubbleView)
+
         val context = bubbleView.context
 
         val rawColor =
@@ -765,6 +847,7 @@ object CustomMessageBubbles : ClickableFeature(), WeChatMessageViewApi.ICreateVi
             val localizedContext = LocalLocalizedContext.current
             var selectedSide by remember { mutableStateOf(BubbleSide.OTHER) }
             var pendingDeletion by remember { mutableStateOf<BubbleSide?>(null) }
+            var pressScale by remember { mutableStateOf(pressScaleEnabled) }
             var otherForm by remember {
                 mutableStateOf(
                     BubbleForm(
@@ -872,6 +955,14 @@ object CustomMessageBubbles : ClickableFeature(), WeChatMessageViewApi.ICreateVi
                                 },
                                 onDelete = { pendingDeletion = selectedSide },
                             )
+
+                            SwitchWidget(
+                                iconPlaceholder = false,
+                                title = stringResource(R.string.beautify_bubble_press_scale),
+                                description = stringResource(R.string.beautify_bubble_press_scale_description),
+                                checked = pressScale,
+                                onCheckedChange = { pressScale = it },
+                            )
                         }
                     },
                     dismissButton = {
@@ -890,6 +981,7 @@ object CustomMessageBubbles : ClickableFeature(), WeChatMessageViewApi.ICreateVi
                                 bgThatDark = otherForm.backgroundDark
                                 bgThisLight = selfForm.backgroundLight
                                 bgThisDark = selfForm.backgroundDark
+                                pressScaleEnabled = pressScale
                                 onDismiss()
                             },
                         ) {
