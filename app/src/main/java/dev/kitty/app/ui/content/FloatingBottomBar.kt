@@ -94,14 +94,14 @@ import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.blur
 import top.yukonga.miuix.kmp.blur.drawBackdrop
-import top.yukonga.miuix.kmp.blur.highlight.BloomStroke
-import top.yukonga.miuix.kmp.blur.highlight.Highlight
-import top.yukonga.miuix.kmp.blur.highlight.LightPosition
-import top.yukonga.miuix.kmp.blur.highlight.LightSource
+import top.yukonga.miuix.kmp.material.EdgeLightSource
+import top.yukonga.miuix.kmp.material.EdgePeak
+import top.yukonga.miuix.kmp.material.EdgeStroke
+import top.yukonga.miuix.kmp.material.drawEdgeStroke
+import top.yukonga.miuix.kmp.material.sensor.DeviceTilt
+import top.yukonga.miuix.kmp.material.sensor.rememberDeviceTilt
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
-import top.yukonga.miuix.kmp.blur.sensor.DeviceTilt
-import top.yukonga.miuix.kmp.blur.sensor.rememberDeviceTilt
 
 private val LocalFloatingBottomBarContentColor = staticCompositionLocalOf { Color.Unspecified }
 private val LocalFloatingBottomBarTabScale = staticCompositionLocalOf { { 1f } }
@@ -138,28 +138,14 @@ enum class FloatingBottomBarMode {
     None,
 }
 
-private val iosIndicatorSpecular: Highlight =
-    Highlight(
+private val iosIndicatorSpecular: EdgeStroke =
+    EdgeStroke(
         width = 1.dp,
-        alpha = 1f,
-        style =
-            BloomStroke(
-                color = Color.White.copy(alpha = 0.12f),
-                innerBlurRadius = 2.0.dp,
-                primaryLight =
-                    LightSource(
-                        position = LightPosition(0.5f, -0.3f, -0.05f),
-                        color = Color.White,
-                        intensity = 1f,
-                    ),
-                secondaryLight =
-                    LightSource(
-                        position = LightPosition(0.5f, 0.8f, -0.5f),
-                        color = Color.White,
-                        intensity = 0.4f,
-                    ),
-                dualPeak = true,
-            ),
+        bevel = 2.0.dp,
+        color = Color.White.copy(alpha = 0.12f),
+        primary = EdgeLightSource(0.5f, -0.3f, -0.05f, Color.White, 1f),
+        secondary = EdgeLightSource(0.5f, 0.8f, -0.5f, Color.White, 0.4f),
+        peak = EdgePeak.Dual,
     )
 
 // Mirrors miuix-blur HighlightStyle's LIGHT_REF — keep in sync.
@@ -173,14 +159,14 @@ private const val GRAVITY_DIR_THRESHOLD_SQ = 0.01f // |g_xy| > 0.1, ≈ 6° tilt
  */
 @Composable
 private fun rememberGravityRotatedHighlight(
-    base: Highlight,
+    base: EdgeStroke,
     tilt: DeviceTilt,
     extraDegrees: Float = 0f,
-): Highlight {
-    val baseStyle = base.style as BloomStroke
+): EdgeStroke {
+    val basePrimaryLight = base.primary
     val rotatedPrimary =
-        remember(tilt, baseStyle.primaryLight, extraDegrees) {
-            val basePrimary = baseStyle.primaryLight
+        remember(tilt, basePrimaryLight, extraDegrees) {
+            val basePrimary = basePrimaryLight
             val gx = tilt.gravityX
             val gy = tilt.gravityY
             val gMagSq = gx * gx + gy * gy
@@ -196,18 +182,9 @@ private fun rememberGravityRotatedHighlight(
             val s = sin(rad).toFloat()
             val lx = c * lx0 - s * ly0
             val ly = s * lx0 + c * ly0
-            basePrimary.copy(
-                position =
-                    LightPosition(
-                        x = LIGHT_REF_X + lx,
-                        y = LIGHT_REF_Y + ly,
-                        z = basePrimary.position.z,
-                    ),
-            )
+            basePrimary.copy(x = LIGHT_REF_X + lx, y = LIGHT_REF_Y + ly)
         }
-    return remember(base, rotatedPrimary) {
-        base.copy(style = baseStyle.copy(primaryLight = rotatedPrimary))
-    }
+    return remember(base, rotatedPrimary) { base.copy(primary = rotatedPrimary) }
 }
 
 @Composable
@@ -494,7 +471,9 @@ fun <T> FloatingBottomBar(
                                         )
                                     }
                                 },
-                                highlight = { baseHighlight.copy(alpha = 0.75f) },
+                                onDrawFront = {
+                                    drawEdgeStroke(shape = pillShape, stroke = baseHighlight, alpha = 0.75f)
+                                },
                                 layerBlock = {
                                     val width = size.width.coerceAtLeast(1f)
                                     val s =
