@@ -465,10 +465,6 @@ fun <T> FloatingBottomBar(
                                             liquidGlassBlurRadius.toPx(),
                                             liquidGlassBlurRadius.toPx(),
                                         )
-                                        lens(
-                                            refractionHeight = 24.dp.toPx(),
-                                            refractionAmount = 24.dp.toPx(),
-                                        )
                                     }
                                 },
                                 onDrawFront = {
@@ -565,10 +561,6 @@ fun <T> FloatingBottomBar(
                                 if (!isGlassTransparent) {
                                     vibrancy()
                                     blur(liquidGlassBlurRadius.toPx(), liquidGlassBlurRadius.toPx())
-                                    lens(
-                                        refractionHeight = 24.dp.toPx(),
-                                        refractionAmount = 24.dp.toPx(),
-                                    )
                                 }
                             },
                             onDrawSurface = { drawRect(containerColor) },
@@ -602,17 +594,19 @@ fun <T> FloatingBottomBar(
                             shape = { pillShape },
                             effects = {
                                 if (!isGlassTransparent) {
-                                    val progress = dampedDragAnimation.pressProgress
-                                    lens(
-                                        refractionHeight = 10.dp.toPx() * progress,
-                                        refractionAmount = 14.dp.toPx() * progress,
-                                        depthEffect = true,
-                                        chromaticAberration = 0.5f,
+                                    vibrancy()
+                                    blur(
+                                        liquidGlassBlurRadius.toPx(),
+                                        liquidGlassBlurRadius.toPx(),
                                     )
                                 }
                             },
-                            highlight = {
-                                pillHighlight.copy(alpha = dampedDragAnimation.pressProgress)
+                            onDrawFront = {
+                                drawEdgeStroke(
+                                    shape = pillShape,
+                                    stroke = pillHighlight,
+                                    alpha = dampedDragAnimation.pressProgress,
+                                )
                             },
                             layerBlock = {
                                 scaleX = dampedDragAnimation.scaleX
