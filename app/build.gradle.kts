@@ -391,6 +391,7 @@ dependencies {
     implementation(libs.miuix.nav)
     implementation(libs.scripta.editor)
     implementation(libs.materialkolor)
+    implementation(libs.material.color.utilities)
     implementation(libs.coil)
     implementation(libs.coil.compose)
     implementation(libs.coil.gif)
