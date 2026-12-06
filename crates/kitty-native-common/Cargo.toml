@@ -1,0 +1,16 @@
+[package]
+name = "kitty-native-common"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+relocation-driver = []
+
+[dependencies]
+anyhow = "1"
+libc = "0.2"
+
+[[bin]]
+name = "kitty-relocation-driver"
+path = "src/bin/relocation_driver.rs"
+required-features = ["relocation-driver"]

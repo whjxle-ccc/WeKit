@@ -1,11 +1,11 @@
-# WeKit Translators
+# Kitty Translators
 
-Translation contributions are distributed under WeKit's GPLv3 license. Names are listed only when
+Translation contributions are distributed under Kitty's GPLv3 license. Names are listed only when
 the contributor chooses public credit.
 
 ## Simplified Chinese
 
-- WeKit maintainers — initial migration and review
+- Kitty maintainers — initial migration and review
 
 ## Traditional Chinese
 

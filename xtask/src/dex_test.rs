@@ -580,26 +580,26 @@ fn run_worker(
 ) -> Result<i32> {
     let gradle = root.join("gradlew");
     let mut properties = vec![
-        ("wekit.dexTest.apk", apk.to_string_lossy().to_string()),
-        ("wekit.dexTest.report", report.to_string_lossy().to_string()),
-        ("wekit.dexTest.engineVersion", "dexsql".to_string()),
-        ("wekit.dexTest.engineRevision", engine_revision.to_string()),
+        ("kitty.dexTest.apk", apk.to_string_lossy().to_string()),
+        ("kitty.dexTest.report", report.to_string_lossy().to_string()),
+        ("kitty.dexTest.engineVersion", "dexsql".to_string()),
+        ("kitty.dexTest.engineRevision", engine_revision.to_string()),
         (
-            "wekit.dexTest.versionCode",
+            "kitty.dexTest.versionCode",
             metadata.version_code.to_string(),
         ),
-        ("wekit.dexTest.versionName", metadata.version_name.clone()),
-        ("wekit.dexTest.buildTag", metadata.build_tag.clone()),
+        ("kitty.dexTest.versionName", metadata.version_name.clone()),
+        ("kitty.dexTest.buildTag", metadata.build_tag.clone()),
         (
-            "wekit.dexTest.isGooglePlay",
+            "kitty.dexTest.isGooglePlay",
             metadata.is_google_play.to_string(),
         ),
     ];
     if let Some(features) = features {
-        properties.push(("wekit.dexTest.features", features.to_string()));
+        properties.push(("kitty.dexTest.features", features.to_string()));
     }
     if let Some(workers) = workers {
-        properties.push(("wekit.dexTest.workers", workers.to_string()));
+        properties.push(("kitty.dexTest.workers", workers.to_string()));
     }
     let mut command = Command::new(&gradle);
     command

@@ -1,5 +1,5 @@
 {
-  "name": "wekit-worker-deployment",
+  "name": "kitty-worker-deployment",
   "private": true,
   "type": "module",
   "scripts": {"check": "tsc --noEmit"},

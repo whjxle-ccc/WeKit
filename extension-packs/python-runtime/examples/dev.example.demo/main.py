@@ -4,12 +4,12 @@ from typing import TYPE_CHECKING
 
 from java import dynamic_proxy  # ty: ignore[unresolved-import]
 
-from dev.ujhhgtg.wekit.features.api.core import WeDatabaseListenerApi  # ty: ignore[unresolved-import]
-from wekit import dex
-from wekit.runtime import PluginContext
+from dev.kitty.app.features.api.core import WeDatabaseListenerApi  # ty: ignore[unresolved-import]
+from kitty import dex
+from kitty.runtime import PluginContext
 
 if TYPE_CHECKING:
-    from wekit.runtime import HookParameter
+    from kitty.runtime import HookParameter
 
 
 def setup(ctx: PluginContext) -> None:

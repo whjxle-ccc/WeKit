@@ -276,7 +276,7 @@ test("real workerd: registration reuse, Bot approval/claim, publish, authenticat
       );
       const raw = payload ? utf8(JSON.stringify(payload)) : new Uint8Array();
       const canonical = [
-        "WEKIT-REQUEST-V1",
+        "KITTY-REQUEST-V1",
         method,
         route,
         await sha(raw),
@@ -298,14 +298,14 @@ test("real workerd: registration reuse, Bot approval/claim, publish, authenticat
       );
       const headers = {
         authorization: `Bearer ${token}`,
-        "x-wekit-request-id": requestId,
-        "x-wekit-challenge-id": challenge.challengeId,
-        "x-wekit-process-nonce": processNonce,
-        "x-wekit-signature": signature,
+        "x-kitty-request-id": requestId,
+        "x-kitty-challenge-id": challenge.challengeId,
+        "x-kitty-process-nonce": processNonce,
+        "x-kitty-signature": signature,
         ...(registration
-          ? { "x-wekit-registration-id": context.registrationId }
-          : { "x-wekit-installation-id": installationId }),
-        ...(options.grant ? { "x-wekit-grant-id": options.grant } : {}),
+          ? { "x-kitty-registration-id": context.registrationId }
+          : { "x-kitty-installation-id": installationId }),
+        ...(options.grant ? { "x-kitty-grant-id": options.grant } : {}),
         ...(options.range ? { range: options.range } : {}),
       };
       return {
@@ -453,7 +453,7 @@ test("real workerd: registration reuse, Bot approval/claim, publish, authenticat
         { "x-telegram-bot-api-secret-token": env.TELEGRAM_WEBHOOK_SECRET },
       ),
     );
-    assert.match(telegramMessages.at(-1)!.text, /确认绑定这次 WeKit 安装/);
+    assert.match(telegramMessages.at(-1)!.text, /确认绑定这次 Kitty 安装/);
     assert.deepEqual(
       (
         await db
@@ -658,7 +658,7 @@ test("real workerd: registration reuse, Bot approval/claim, publish, authenticat
       createdAt: new Date(now).toISOString(),
     };
     const manifestBytes = utf8(JSON.stringify(manifest)),
-      prefix = utf8("WEKIT-RELEASE-V1\0"),
+      prefix = utf8("KITTY-RELEASE-V1\0"),
       signedManifest = new Uint8Array(prefix.length + manifestBytes.length);
     signedManifest.set(prefix);
     signedManifest.set(manifestBytes, prefix.length);
@@ -887,7 +887,7 @@ test("real workerd: registration reuse, Bot approval/claim, publish, authenticat
         {
           ...accessHeaders,
           origin: env.ADMIN_ORIGIN,
-          "x-wekit-csrf-token": adminSession.data.csrfToken,
+          "x-kitty-csrf-token": adminSession.data.csrfToken,
         },
       ),
     );
@@ -916,7 +916,7 @@ test("real workerd: registration reuse, Bot approval/claim, publish, authenticat
         {
           ...accessHeaders,
           origin: env.ADMIN_ORIGIN,
-          "x-wekit-csrf-token": adminSession.data.csrfToken,
+          "x-kitty-csrf-token": adminSession.data.csrfToken,
         },
       ),
     );
@@ -937,7 +937,7 @@ test("real workerd: registration reuse, Bot approval/claim, publish, authenticat
         {
           ...accessHeaders,
           origin: env.ADMIN_ORIGIN,
-          "x-wekit-csrf-token": adminSession.data.csrfToken,
+          "x-kitty-csrf-token": adminSession.data.csrfToken,
         },
       ),
       404,
@@ -952,7 +952,7 @@ test("real workerd: registration reuse, Bot approval/claim, publish, authenticat
         {
           ...accessHeaders,
           origin: env.ADMIN_ORIGIN,
-          "x-wekit-csrf-token": adminSession.data.csrfToken,
+          "x-kitty-csrf-token": adminSession.data.csrfToken,
         },
       ),
     );
@@ -1006,7 +1006,7 @@ test("real workerd: registration reuse, Bot approval/claim, publish, authenticat
     const adminWrite = {
       ...accessHeaders,
       origin: env.ADMIN_ORIGIN,
-      "x-wekit-csrf-token": adminSession.data.csrfToken,
+      "x-kitty-csrf-token": adminSession.data.csrfToken,
     };
     await db
       .prepare(
@@ -1112,7 +1112,7 @@ test("real workerd: registration reuse, Bot approval/claim, publish, authenticat
         deviceInfo: { sdkInt: 35 },
       };
     const newMessage = [
-      "WEKIT-REQUEST-V1",
+      "KITTY-REQUEST-V1",
       "POST",
       "/v1/registrations",
       await sha(utf8(JSON.stringify(registrationBody))),
@@ -1134,11 +1134,11 @@ test("real workerd: registration reuse, Bot approval/claim, publish, authenticat
     );
     const newHeaders = {
       authorization: `Bearer ${newToken}`,
-      "x-wekit-registration-id": prepared.registrationId,
-      "x-wekit-request-id": newRequestId,
-      "x-wekit-process-nonce": newNonce,
-      "x-wekit-challenge-id": ch.challengeId,
-      "x-wekit-signature": b64(rawSignature),
+      "x-kitty-registration-id": prepared.registrationId,
+      "x-kitty-request-id": newRequestId,
+      "x-kitty-process-nonce": newNonce,
+      "x-kitty-challenge-id": ch.challengeId,
+      "x-kitty-signature": b64(rawSignature),
     };
     const wrong = rawSignature.slice();
     wrong[0] ^= 1;
@@ -1149,7 +1149,7 @@ test("real workerd: registration reuse, Bot approval/claim, publish, authenticat
           "https://auth.example/v1/registrations",
           "POST",
           registrationBody,
-          { ...newHeaders, "x-wekit-signature": b64(wrong) },
+          { ...newHeaders, "x-kitty-signature": b64(wrong) },
         )
       ).status,
       401,
@@ -1245,7 +1245,7 @@ test("real workerd: registration reuse, Bot approval/claim, publish, authenticat
           lowKey.privateKey,
           utf8(
             [
-              "WEKIT-REQUEST-V1",
+              "KITTY-REQUEST-V1",
               "POST",
               route,
               await sha(raw),
@@ -1263,11 +1263,11 @@ test("real workerd: registration reuse, Bot approval/claim, publish, authenticat
       );
       return send(api, "https://auth.example" + route, "POST", payload, {
         authorization: `Bearer ${lowToken}`,
-        "x-wekit-registration-id": lowContext.registrationId,
-        "x-wekit-request-id": requestId,
-        "x-wekit-process-nonce": lowNonce,
-        "x-wekit-challenge-id": challenge.challengeId,
-        "x-wekit-signature": signature,
+        "x-kitty-registration-id": lowContext.registrationId,
+        "x-kitty-request-id": requestId,
+        "x-kitty-process-nonce": lowNonce,
+        "x-kitty-challenge-id": challenge.challengeId,
+        "x-kitty-signature": signature,
       });
     }
     const lowRegistration = await ok(
@@ -1372,7 +1372,7 @@ test("real workerd: registration reuse, Bot approval/claim, publish, authenticat
       };
       const raw = utf8(JSON.stringify(payload));
       const canonical = [
-        "WEKIT-REQUEST-V1",
+        "KITTY-REQUEST-V1",
         "POST",
         route,
         await sha(raw),
@@ -1394,12 +1394,12 @@ test("real workerd: registration reuse, Bot approval/claim, publish, authenticat
       );
       return send(api, "https://auth.example" + route, "POST", payload, {
         authorization: `Bearer ${lowToken}`,
-        "x-wekit-installation-id": poolInstallation,
-        "x-wekit-request-id": requestId,
-        "x-wekit-process-nonce": processNonce,
-        "x-wekit-challenge-id": challenge.challengeId,
-        "x-wekit-signature": signature,
-        "x-wekit-challenge-pool": String(poolSize),
+        "x-kitty-installation-id": poolInstallation,
+        "x-kitty-request-id": requestId,
+        "x-kitty-process-nonce": processNonce,
+        "x-kitty-challenge-id": challenge.challengeId,
+        "x-kitty-signature": signature,
+        "x-kitty-challenge-pool": String(poolSize),
       });
     }
     const pooledNonce = random(32);
@@ -1656,7 +1656,7 @@ test("real workerd: attestation trust, hardware policy, time, level and revocati
       );
       const raw = payload ? utf8(JSON.stringify(payload)) : new Uint8Array();
       const canonical = [
-        "WEKIT-REQUEST-V1",
+        "KITTY-REQUEST-V1",
         method,
         route,
         await sha(raw),
@@ -1678,14 +1678,14 @@ test("real workerd: attestation trust, hardware policy, time, level and revocati
       );
       const headers: Record<string, string> = {
         authorization: `Bearer ${actor.token}`,
-        "x-wekit-request-id": requestId,
-        "x-wekit-challenge-id": challenge.challengeId,
-        "x-wekit-process-nonce": actor.nonce,
-        "x-wekit-signature": signature,
+        "x-kitty-request-id": requestId,
+        "x-kitty-challenge-id": challenge.challengeId,
+        "x-kitty-process-nonce": actor.nonce,
+        "x-kitty-signature": signature,
         ...(isRegistration(actor)
-          ? { "x-wekit-registration-id": actor.registrationId }
-          : { "x-wekit-installation-id": actor.installationId }),
-        ...(options.grant ? { "x-wekit-grant-id": options.grant } : {}),
+          ? { "x-kitty-registration-id": actor.registrationId }
+          : { "x-kitty-installation-id": actor.installationId }),
+        ...(options.grant ? { "x-kitty-grant-id": options.grant } : {}),
         ...(options.range ? { range: options.range } : {}),
       };
       return {
@@ -2112,7 +2112,7 @@ test("real workerd: attestation trust, hardware policy, time, level and revocati
     const downgradeWrapped = await wrap(
       env as any,
       unb64(downgradeContentKey),
-      `WEKIT-CONTENT-KEY-V1\n${downgradePayloadId}\n`,
+      `KITTY-CONTENT-KEY-V1\n${downgradePayloadId}\n`,
     );
     await db.batch([
       db

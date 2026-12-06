@@ -1,17 +1,17 @@
 # ====================================================================
 # XPOSED ENTRY POINTS (Critical Startup)
 # ====================================================================
-Ldev/ujhhgtg/wekit/loader/entry/lxp/LxpHookEntry;
+Ldev/kitty/app/loader/entry/lxp/LxpHookEntry;
 
 # ====================================================================
 # CORE APIs & INTERNAL HOOKING INTERFACES
 # ====================================================================
-Ldev/ujhhgtg/wekit/features/api/core/WeAppMsgApi;
-Ldev/ujhhgtg/wekit/features/api/core/WeConversationApi;
-Ldev/ujhhgtg/wekit/features/api/core/WeDatabaseApi;
-Ldev/ujhhgtg/wekit/features/api/core/WeDatabaseListenerApi;
-Ldev/ujhhgtg/wekit/features/api/core/WeMessageApi;
-Ldev/ujhhgtg/wekit/features/api/core/WeServiceApi;
-Ldev/ujhhgtg/wekit/features/api/net/WeNetSceneApi;
-Ldev/ujhhgtg/wekit/features/api/net/WePacketHelper;
-Ldev/ujhhgtg/wekit/features/api/net/listener/WePacketDispatcher;
+Ldev/kitty/app/features/api/core/WeAppMsgApi;
+Ldev/kitty/app/features/api/core/WeConversationApi;
+Ldev/kitty/app/features/api/core/WeDatabaseApi;
+Ldev/kitty/app/features/api/core/WeDatabaseListenerApi;
+Ldev/kitty/app/features/api/core/WeMessageApi;
+Ldev/kitty/app/features/api/core/WeServiceApi;
+Ldev/kitty/app/features/api/net/WeNetSceneApi;
+Ldev/kitty/app/features/api/net/WePacketHelper;
+Ldev/kitty/app/features/api/net/listener/WePacketDispatcher;

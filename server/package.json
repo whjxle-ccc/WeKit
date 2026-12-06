@@ -1,5 +1,5 @@
 {
-  "name": "wekit-remote-server",
+  "name": "kitty-remote-server",
   "private": true,
   "type": "module",
   "scripts": {

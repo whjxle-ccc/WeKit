@@ -58,7 +58,7 @@ pythonRuntimeCython = "3.0.11"
 pythonRuntimePython = "3.13"
 
 # noinspection UnusedVersionCatalogEntry
-namespace = "dev.ujhhgtg.wekit"
+namespace = "dev.kitty.app"
 # noinspection UnusedVersionCatalogEntry
 minSdk = "29"
 # noinspection UnusedVersionCatalogEntry

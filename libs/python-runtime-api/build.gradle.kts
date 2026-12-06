@@ -6,8 +6,8 @@ plugins {
     id("com.android.library")
 }
 
-group = "dev.ujhhgtg.wekit"
-version = providers.gradleProperty("wekitPythonApiVersion")
+group = "dev.kitty.app"
+version = providers.gradleProperty("kittyPythonApiVersion")
     .orElse("1.0.0").get()
 
 java {
@@ -23,7 +23,7 @@ kotlin {
 }
 
 configure<LibraryExtension> {
-    namespace = "dev.ujhhgtg.wekit.python.api"
+    namespace = "dev.kitty.app.python.api"
 
     defaultConfig {
         minSdk = libs.versions.minSdk.get().toInt()

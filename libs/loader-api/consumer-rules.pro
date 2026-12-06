@@ -1,2 +1,2 @@
--keep class dev.ujhhgtg.wekit.loader.api.** { *; }
--keep class dev.ujhhgtg.wekit.loader.abc.** { *; }
+-keep class dev.kitty.app.loader.api.** { *; }
+-keep class dev.kitty.app.loader.abc.** { *; }
