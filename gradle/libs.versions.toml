@@ -31,6 +31,8 @@ kotlinpoet = "2.4.0"
 biometric = "1.2.0-alpha05"
 browser = "1.10.0"
 miuix = "0.9.5-02da3840-SNAPSHOT"
+# shader is published on its own 0.9.4 line; the 0.9.5 packages exist for every other module.
+miuix-shader-version = "0.9.4-45645854-SNAPSHOT"
 materialkolor = "5.0.1"
 markwon = "4.6.2"
 annotation = "1.11.0"
@@ -94,7 +96,7 @@ composablehorizons-material-symbols-outlined = { module = "com.composables:icons
 composablehorizons-material-symbols-filled = { module = "com.composables:icons-material-symbols-outlined-filled-cmp", version.ref = "composablehorizons-symbols" }
 miuix-ui = { module = "top.yukonga.miuix.kmp:miuix-ui-android", version.ref = "miuix" }
 miuix-blur = { module = "top.yukonga.miuix.kmp:miuix-blur-android", version.ref = "miuix" }
-miuix-shader = { module = "top.yukonga.miuix.kmp:miuix-shader-android", version.ref = "miuix" }
+miuix-shader = { module = "top.yukonga.miuix.kmp:miuix-shader-android", version.ref = "miuix-shader-version" }
 miuix-nav = { module = "top.yukonga.miuix.kmp:miuix-nav-android", version.ref = "miuix" }
 materialkolor = { module = "com.materialkolor:material-kolor", version.ref = "materialkolor" }
 coil = { module = "io.coil-kt.coil3:coil", version.ref = "coil" }
