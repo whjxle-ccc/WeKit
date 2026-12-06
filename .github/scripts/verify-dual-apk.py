@@ -101,7 +101,7 @@ def check_apk(
     assert package.group(1) == "dev.kitty.app", "wrong public application ID"
     assert "minSdkVersion:'29'" in badging and "targetSdkVersion:'37'" in badging, "wrong public SDK contract"
     resources = subprocess.check_output([str(tools / "aapt2"), "dump", "resources", str(apk)], text=True)
-    assert re.search(r"^Package name=dev\.ujhhgtg\.kitty\.bootstrap id=68$", resources, re.M), "wrong public resource package name/ID"
+    assert re.search(r"^Package name=dev\.kitty\.app\.bootstrap id=68$", resources, re.M), "wrong public resource package name/ID"
     signer_output = subprocess.check_output(
         [str(tools / "apksigner"), "verify", "--verbose", "--print-certs", str(apk)],
         text=True,

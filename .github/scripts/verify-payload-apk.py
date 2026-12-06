@@ -38,10 +38,10 @@ with zipfile.ZipFile(args.apk) as apk:
     subprocess.run([str(tools / "apksigner"), "verify", str(args.apk)], check=True, stdout=subprocess.DEVNULL)
     subprocess.run([str(tools / "zipalign"), "-c", "-P", "16", "4", str(args.apk)], check=True, stdout=subprocess.DEVNULL)
     badging = subprocess.check_output([str(tools / "aapt2"), "dump", "badging", str(args.apk)], text=True)
-    assert re.search(r"^package: name='dev\.ujhhgtg\.kitty' ", badging, re.M), "wrong payload application ID"
+    assert re.search(r"^package: name='dev\.kitty\.app' ", badging, re.M), "wrong payload application ID"
     assert "minSdkVersion:'29'" in badging and "targetSdkVersion:'37'" in badging, "wrong payload SDK contract"
     resources = subprocess.check_output([str(tools / "aapt2"), "dump", "resources", str(args.apk)], text=True)
-    assert re.search(r"^Package name=dev\.ujhhgtg\.kitty id=69$", resources, re.M), "wrong payload resource package ID"
+    assert re.search(r"^Package name=dev\.kitty\.app id=69$", resources, re.M), "wrong payload resource package ID"
     definitions = dex_definitions(apk, tools)
     shared = ("Lkotlin/", "Ldev/ujhhgtg/reflekt/",
               "Ldev/kitty/app/loader/api/", "Ldev/kitty/app/loader/abc/", "Ldev/kitty/app/bootstrap/")
