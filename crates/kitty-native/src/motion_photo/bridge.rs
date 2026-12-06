@@ -92,7 +92,7 @@ fn bounds(start: jlong, length: jlong) -> Result<(u64, u64)> {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn Java_dev_ujhhgtg_kitty_utils_motion_1photo_MotionPhotoNative_hasMetadata(
+pub extern "C" fn Java_dev_kitty_app_utils_motion_1photo_MotionPhotoNative_hasMetadata(
     env: *mut JNIEnv,
     _: jobject,
     channel: jobject,
@@ -109,7 +109,7 @@ pub extern "C" fn Java_dev_ujhhgtg_kitty_utils_motion_1photo_MotionPhotoNative_h
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn Java_dev_ujhhgtg_kitty_utils_motion_1photo_MotionPhotoNative_inspectPhoto(
+pub extern "C" fn Java_dev_kitty_app_utils_motion_1photo_MotionPhotoNative_inspectPhoto(
     env: *mut JNIEnv,
     _: jobject,
     channel: jobject,
@@ -122,7 +122,7 @@ pub extern "C" fn Java_dev_ujhhgtg_kitty_utils_motion_1photo_MotionPhotoNative_i
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn Java_dev_ujhhgtg_kitty_utils_motion_1photo_MotionPhotoNative_parseJpeg(
+pub extern "C" fn Java_dev_kitty_app_utils_motion_1photo_MotionPhotoNative_parseJpeg(
     env: *mut JNIEnv,
     _: jobject,
     channel: jobject,
@@ -138,7 +138,7 @@ pub extern "C" fn Java_dev_ujhhgtg_kitty_utils_motion_1photo_MotionPhotoNative_p
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn Java_dev_ujhhgtg_kitty_utils_motion_1photo_MotionPhotoNative_inspectMetadata(
+pub extern "C" fn Java_dev_kitty_app_utils_motion_1photo_MotionPhotoNative_inspectMetadata(
     env: *mut JNIEnv,
     _: jobject,
     channel: jobject,
@@ -155,7 +155,7 @@ pub extern "C" fn Java_dev_ujhhgtg_kitty_utils_motion_1photo_MotionPhotoNative_i
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn Java_dev_ujhhgtg_kitty_utils_motion_1photo_MotionPhotoNative_analyzeVideo(
+pub extern "C" fn Java_dev_kitty_app_utils_motion_1photo_MotionPhotoNative_analyzeVideo(
     env: *mut JNIEnv,
     _: jobject,
     channel: jobject,
@@ -173,7 +173,7 @@ pub extern "C" fn Java_dev_ujhhgtg_kitty_utils_motion_1photo_MotionPhotoNative_a
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn Java_dev_ujhhgtg_kitty_utils_motion_1photo_MotionPhotoNative_readBoxes(
+pub extern "C" fn Java_dev_kitty_app_utils_motion_1photo_MotionPhotoNative_readBoxes(
     env: *mut JNIEnv,
     _: jobject,
     channel: jobject,

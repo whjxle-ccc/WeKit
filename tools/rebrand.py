@@ -28,6 +28,9 @@ PROTECTED = (
 )
 
 REPLACEMENTS = (
+    # JNI 导出名用下划线编码包名（Java_dev_ujhhgtg_wekit_utils_...），必须和源码包一起改，
+    # 否则 Java 侧找不到 native 实现（No implementation found ...）。
+    ("dev_ujhhgtg_wekit", "dev_kitty_app"),
     ("dev/ujhhgtg/wekit", "dev/kitty/app"),
     ("dev.ujhhgtg.wekit", "dev.kitty.app"),
     ("WeKit", "Kitty"),

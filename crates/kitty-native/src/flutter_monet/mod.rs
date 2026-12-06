@@ -54,7 +54,7 @@ fn install() -> anyhow::Result<Option<String>> {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn Java_dev_ujhhgtg_kitty_utils_monet_FlutterMonet_00024Native_install(
+pub extern "C" fn Java_dev_kitty_app_utils_monet_FlutterMonet_00024Native_install(
     env: *mut JNIEnv,
     _object: jobject,
 ) -> jstring {
@@ -68,7 +68,7 @@ pub extern "C" fn Java_dev_ujhhgtg_kitty_utils_monet_FlutterMonet_00024Native_in
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn Java_dev_ujhhgtg_kitty_utils_monet_FlutterMonet_00024Native_updatePalette(
+pub extern "C" fn Java_dev_kitty_app_utils_monet_FlutterMonet_00024Native_updatePalette(
     env: *mut JNIEnv,
     _object: jobject,
     values: jintArray,
@@ -87,7 +87,7 @@ pub extern "C" fn Java_dev_ujhhgtg_kitty_utils_monet_FlutterMonet_00024Native_up
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn Java_dev_ujhhgtg_kitty_utils_monet_FlutterMonet_00024Native_setEnabled(
+pub extern "C" fn Java_dev_kitty_app_utils_monet_FlutterMonet_00024Native_setEnabled(
     _env: *mut JNIEnv,
     _object: jobject,
     enabled: jboolean,
