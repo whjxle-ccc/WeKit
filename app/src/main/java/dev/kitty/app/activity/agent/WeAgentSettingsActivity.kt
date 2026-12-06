@@ -22,7 +22,7 @@ import dev.kitty.app.ui.agent.settings.PromptsScreen
 import dev.kitty.app.ui.agent.settings.SkillsScreen
 import dev.kitty.app.ui.agent.settings.TriggersScreen
 import dev.kitty.app.ui.agent.settings.WeAgentHomeScreen
-import dev.kitty.app.ui.animation.predictiveback.weKitNavTransition
+import dev.kitty.app.ui.animation.predictiveback.kittyNavTransition
 import dev.kitty.app.ui.navigation.LocalNavigator
 import dev.kitty.app.ui.navigation.Navigator
 import dev.kitty.app.ui.navigation.rememberM3NavEffects
@@ -104,7 +104,7 @@ private fun WeAgentSettingsRoot(onFinish: () -> Unit) {
             onBack = {
                 if (navigator.backStackSize() <= 1) onFinish() else navigator.pop()
             },
-            transition = weKitNavTransition(ThemeSettings.pageTransitionAnimation),
+            transition = kittyNavTransition(ThemeSettings.pageTransitionAnimation),
             effects = rememberM3NavEffects(),
         ) {
             entry<AgentSettingsRoute.Home> {

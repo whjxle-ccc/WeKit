@@ -16,7 +16,7 @@ import dev.kitty.app.features.automation.AutomationSpec
 import dev.kitty.app.features.automation.AutomationSpecs
 import dev.kitty.app.features.automation.AutomationStoredScope
 import dev.kitty.app.i18n.LocaleProvider
-import dev.kitty.app.ui.animation.predictiveback.weKitNavTransition
+import dev.kitty.app.ui.animation.predictiveback.kittyNavTransition
 import dev.kitty.app.ui.automation.AutomationEditorContext
 import dev.kitty.app.ui.automation.AutomationHomeScreen
 import dev.kitty.app.ui.automation.AutomationMembersScreen
@@ -128,7 +128,7 @@ private fun AutomationSettingsRoot(
         NavDisplay(
             backStack = backStack,
             onBack = back,
-            transition = weKitNavTransition(ThemeSettings.pageTransitionAnimation),
+            transition = kittyNavTransition(ThemeSettings.pageTransitionAnimation),
             effects = rememberM3NavEffects(),
         ) {
             entry<AutomationRoute.Home> {

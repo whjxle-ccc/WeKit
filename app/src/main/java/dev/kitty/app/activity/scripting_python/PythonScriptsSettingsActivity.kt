@@ -72,7 +72,7 @@ import dev.kitty.app.features.items.scripting_python.runtime.PythonRuntimeLoader
 import dev.kitty.app.i18n.LocalLocalizedContext
 import dev.kitty.app.i18n.LocaleProvider
 import dev.kitty.app.loader.startup.StartupInfo
-import dev.kitty.app.ui.animation.predictiveback.weKitNavTransition
+import dev.kitty.app.ui.animation.predictiveback.kittyNavTransition
 import dev.kitty.app.ui.content.m3.BaseWidget
 import dev.kitty.app.ui.content.m3.ExpressiveBackButton
 import dev.kitty.app.ui.content.m3.SegmentedColumn
@@ -144,7 +144,7 @@ private fun PythonSettingsRoot(activity: ComponentActivity, onFinish: () -> Unit
         NavDisplay(
             backStack = backStack,
             onBack = { if (navigator.backStackSize() <= 1) onFinish() else navigator.pop() },
-            transition = weKitNavTransition(ThemeSettings.pageTransitionAnimation),
+            transition = kittyNavTransition(ThemeSettings.pageTransitionAnimation),
             effects = rememberM3NavEffects(),
         ) {
             entry<PythonSettingsRoute.Home> {

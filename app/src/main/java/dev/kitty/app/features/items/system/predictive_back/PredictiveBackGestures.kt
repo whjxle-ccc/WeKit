@@ -493,7 +493,7 @@ object PredictiveBackGestures : SwitchFeature() {
         "vas=${isVasPaneVisible(activity)} chat=${isLauncherChatForeground(activity)} " +
             "multiTask=${isMultiTaskPanelOpen(activity)} chatbot=${isChatbotPanelOpen(activity)} " +
             "tab=${currentTab(activity)?.javaClass?.name} tabConsumes=${currentTabConsumesBack(activity)} " +
-            "weKit=${WeLauncherBackApi.hasActiveHandler(activity)}"
+            "kittyHandler=${WeLauncherBackApi.hasActiveHandler(activity)}"
 
     /** LauncherUI's chat SwipeBackLayout when a BACK would leave the chat right now. */
     @RequiresApi(Build.VERSION_CODES.R)

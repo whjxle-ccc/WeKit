@@ -6,9 +6,9 @@ import android.content.res.Resources
 import dev.kitty.app.R
 
 object MeowResourceFilter {
-    private val weKitPackageId = R.string.res_inject_success ushr 24
+    private val kittyPackageId = R.string.res_inject_success ushr 24
 
-    fun isKittyResource(id: Int): Boolean = id ushr 24 == weKitPackageId
+    fun isKittyResource(id: Int): Boolean = id ushr 24 == kittyPackageId
 }
 
 @Suppress("DEPRECATION")

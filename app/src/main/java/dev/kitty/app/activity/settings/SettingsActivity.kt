@@ -79,7 +79,7 @@ import dev.kitty.app.features.core.FeatureCategoryIds
 import dev.kitty.app.features.core.SwitchFeature
 import dev.kitty.app.i18n.LocalLocalizedContext
 import dev.kitty.app.i18n.LocaleProvider
-import dev.kitty.app.ui.animation.predictiveback.weKitNavTransition
+import dev.kitty.app.ui.animation.predictiveback.kittyNavTransition
 import dev.kitty.app.ui.content.FloatingBottomBar
 import dev.kitty.app.ui.content.FloatingBottomBarDefaults
 import dev.kitty.app.ui.content.m3.BaseWidget
@@ -282,7 +282,7 @@ private fun SettingsRoot(onFinish: () -> Unit) {
             onBack = {
                 if (navigator.backStackSize() <= 1) onFinish() else navigator.pop()
             },
-            transition = weKitNavTransition(ThemeSettings.pageTransitionAnimation),
+            transition = kittyNavTransition(ThemeSettings.pageTransitionAnimation),
             effects = rememberM3NavEffects(),
         ) {
             entry<SettingsRoute.Main> {
