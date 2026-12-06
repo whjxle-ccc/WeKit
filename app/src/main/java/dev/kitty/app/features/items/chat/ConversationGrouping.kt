@@ -182,7 +182,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.blur.blur
 import top.yukonga.miuix.kmp.blur.drawBackdrop
-import top.yukonga.miuix.kmp.blur.isRuntimeShaderSupported
+import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 
 object ConversationGrouping : ClickableFeature() {
     override val technicalId = "对话分组"
