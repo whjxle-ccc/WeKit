@@ -89,7 +89,7 @@ jobs:
           apk="bootstrap/build/outputs/apk/local/bootstrap-local-release.apk"
           test -f "$apk"
           uv run --no-sync --project kitty-zygisk python .github/scripts/verify-dual-apk.py \
-            --check-installer --embedded-payload --allow-guard-strings "$apk"
+            --check-installer --embedded-payload "$apk"
           mkdir -p dist/apk
           cp -v "$apk" dist/apk/kitty.zip
           ls -l dist/apk
