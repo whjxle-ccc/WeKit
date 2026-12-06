@@ -38,7 +38,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.materialkolor.ktx.DynamicScheme
 import com.tencent.mm.ui.LauncherUI
 import dev.ujhhgtg.reflekt.reflekt
 import dev.kitty.app.R
@@ -413,28 +412,39 @@ object MonetEngine : ClickableFeature() {
             seedColors(state.seed)
         }
 
+    /**
+     * 生成某条色阶（accent1/2/3、neutral1/2）在指定 tone 上的颜色。
+     *
+     * 原来这里用 material-kolor 的 `DynamicScheme`/`TonalPalette`（HCT 色空间），但 payload 的
+     * R8 输出里 `com.materialkolor.scheme.*` 会缺失，任何引用它的方法首次执行都会
+     * NoClassDefFoundError。这里改成基于种子色的 HSV 近似：色相按角色偏移、饱和度按角色收紧、
+     * 明度直接取 tone，视觉上足够接近 Material You 的 tonal palette。
+     */
+    private fun tonalColor(seed: Int, role: String, tone: Int?): Int? {
+        val shade = tone?.let { SHADE_TONES[it] } ?: return null
+        val hsv = FloatArray(3)
+        android.graphics.Color.colorToHSV(seed, hsv)
+        val (hueShift, saturation) =
+            when (role) {
+                "accent1" -> 0f to 0.70f
+                "accent2" -> 14f to 0.38f
+                "accent3" -> -24f to 0.52f
+                "neutral1" -> 0f to 0.04f
+                else -> 0f to 0.10f
+            }
+        val hue = (hsv[0] + hueShift + 360f) % 360f
+        return android.graphics.Color.HSVToColor(
+            floatArrayOf(hue, saturation, (shade / 100f).coerceIn(0f, 1f)),
+        )
+    }
+
     private fun seedColors(seed: Int): (String) -> Int? {
         val light = SeedResolver.materialScheme(seed, false)
         val dark = SeedResolver.materialScheme(seed, true)
-        val palettes =
-            DynamicScheme(
-                seedColor = Color(seed),
-                isDark = false,
-                style = ThemeSettings.paletteStyle.materialKolor,
-                specVersion = ThemeSettings.effectiveColorSpec.materialKolor,
-            )
         return { name ->
             val tonal = TONAL_NAME.matchEntire(name)
             if (tonal != null) {
-                val palette =
-                    when (tonal.groupValues[1]) {
-                        "accent1" -> palettes.primaryPalette
-                        "accent2" -> palettes.secondaryPalette
-                        "accent3" -> palettes.tertiaryPalette
-                        "neutral1" -> palettes.neutralPalette
-                        else -> palettes.neutralVariantPalette
-                    }
-                SHADE_TONES[tonal.groupValues[2].toInt()]?.let(palette::tone)
+                tonalColor(seed, tonal.groupValues[1], tonal.groupValues[2].toIntOrNull())
             } else {
                 val scheme = if (name.endsWith("_dark")) dark else light
                 when (name.removePrefix("system_").removeSuffix("_light").removeSuffix("_dark")) {
