@@ -529,6 +529,7 @@ fn task_build_bootstrap(args: &BootstrapBuildArgs) -> Result<()> {
         } else {
             OmvllMode::Required
         },
+        args.local,
     )?;
     if args.local {
         task_build_native(&args.native.abis)?;
@@ -558,6 +559,7 @@ fn task_install(args: InstallArgs) -> Result<()> {
         } else {
             OmvllMode::Required
         },
+        args.local,
     )?;
     if args.local {
         task_build_native(&[])?;
@@ -611,6 +613,7 @@ fn task_build_module(args: &BuildArgs, module: &str) -> Result<()> {
             } else {
                 OmvllMode::Optional
             },
+            false,
         )?;
     } else {
         task_build_native(&args.native.abis)?;
@@ -769,7 +772,12 @@ fn omvll_loader_config(root: &Path, mode: OmvllMode) -> Result<Option<OmvllLoade
     }))
 }
 
-fn build_bootstrap_loader(root: &Path, abi_names: &[String], omvll_mode: OmvllMode) -> Result<()> {
+fn build_bootstrap_loader(
+    root: &Path,
+    abi_names: &[String],
+    omvll_mode: OmvllMode,
+    local: bool,
+) -> Result<()> {
     let omvll = omvll_loader_config(root, omvll_mode)?;
     let ndk = pinned_ndk_dir(root, None)?;
     let bin = ndk
@@ -810,6 +818,10 @@ fn build_bootstrap_loader(root: &Path, abi_names: &[String], omvll_mode: OmvllMo
             .arg(&source)
             .arg("-o")
             .arg(&temporary);
+        if local {
+            // Local builds skip O-MVLL, so the loader compiles out its anti-Frida guard.
+            command.arg("-DKITTY_LOCAL_BUILD=1");
+        }
         if let Some(config) = &omvll {
             command.arg(format!("-fpass-plugin={}", config.plugin.display()));
             command.env("OMVLL_CONFIG", &config.config);

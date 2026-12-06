@@ -1356,6 +1356,70 @@ dependencies = [
 ]
 
 [[package]]
+name = "kitty-native"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "cc",
+ "flate2",
+ "gif",
+ "jni",
+ "kitty-native-common",
+ "libc",
+ "markdown",
+ "memchr",
+ "mp3lame-encoder",
+ "pkg-config",
+ "rasterlottie",
+ "roxmltree 0.21.2",
+ "serde",
+ "serde_json",
+ "sha2",
+ "silk-v3-sys",
+ "symphonia",
+ "webm-iterable",
+]
+
+[[package]]
+name = "kitty-native-common"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "libc",
+]
+
+[[package]]
+name = "kitty-read-receipts-server"
+version = "0.1.0"
+dependencies = [
+ "axum 0.8.9",
+ "chrono",
+ "hex",
+ "libsql",
+ "rustyline",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tokio",
+ "tower 0.5.3",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "kitty-zygisk"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "cmake",
+ "jni",
+ "kitty-native-common",
+ "libc",
+ "sha2",
+ "zip",
+]
+
+[[package]]
 name = "lazy_static"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3264,70 +3328,6 @@ name = "weezl"
 version = "0.1.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a28ac98ddc8b9274cb41bb4d9d4d5c425b6020c50c46f25559911905610b4a88"
-
-[[package]]
-name = "kitty-native"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "cc",
- "flate2",
- "gif",
- "jni",
- "libc",
- "markdown",
- "memchr",
- "mp3lame-encoder",
- "pkg-config",
- "rasterlottie",
- "roxmltree 0.21.2",
- "serde",
- "serde_json",
- "sha2",
- "silk-v3-sys",
- "symphonia",
- "webm-iterable",
- "kitty-native-common",
-]
-
-[[package]]
-name = "kitty-native-common"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "libc",
-]
-
-[[package]]
-name = "kitty-read-receipts-server"
-version = "0.1.0"
-dependencies = [
- "axum 0.8.9",
- "chrono",
- "hex",
- "libsql",
- "rustyline",
- "serde",
- "serde_json",
- "sha2",
- "tokio",
- "tower 0.5.3",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "kitty-zygisk"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "cmake",
- "jni",
- "libc",
- "sha2",
- "kitty-native-common",
- "zip",
-]
 
 [[package]]
 name = "which"

@@ -451,8 +451,14 @@ object PayloadLoader {
             check(size == entry.size && crc.value == entry.crc) { "native entry CRC/length mismatch: ${entry.name}" }
             // Android 16 warns about (and a later release rejects) `System.load` on writable code
             // files; the payload loader verifies and then loads these copies itself.
-            check(target.setReadable(true, true) && target.setExecutable(true, true) &&
-                target.setWritable(false, false)) { "cannot protect native library: $target" }
+            // Hardened ROMs can refuse individual chmod calls; only readability/executability are
+            // required for dlopen, so a copy that merely stays writable is logged instead of
+            // aborting the whole bootstrap.
+            val readable = target.setReadable(true, true)
+            val executable = target.setExecutable(true, true)
+            val readOnly = target.setWritable(false, false)
+            check(readable && executable) { "cannot prepare native library: $target" }
+            if (!readOnly) BootstrapLog.w("payload loader", "native library stays writable: $target")
         }
     }
 

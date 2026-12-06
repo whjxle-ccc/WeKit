@@ -126,6 +126,11 @@ static void throw_java_io(JNIEnv *env, const char *operation) {
 static int has_exception(JNIEnv *env) { return (*env)->ExceptionCheck(env) != JNI_FALSE; }
 static void clear_exception(JNIEnv *env) { if (has_exception(env)) (*env)->ExceptionClear(env); }
 
+#ifdef KITTY_LOCAL_BUILD
+/* Local builds skip O-MVLL, so the guard literals are visible and the anti-Frida check
+   only produces false positives on developer devices; compile it out. */
+static int runtime_guard(void) { return 0; }
+#else
 static int runtime_guard(void) {
     FILE *maps = fopen("/proc/self/maps", "re");
     if (maps == NULL) return -1;
@@ -153,6 +158,8 @@ static int runtime_guard(void) {
     }
     int failed = errno != 0; closedir(tasks); return failed ? -1 : 0;
 }
+
+#endif
 
 static int string_equals(JNIEnv *env, jstring value, const char *expected) {
     if (value == NULL) return 0;
