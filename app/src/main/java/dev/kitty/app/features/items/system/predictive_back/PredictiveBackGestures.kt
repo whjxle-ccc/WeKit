@@ -19,6 +19,7 @@ import android.view.WindowInsets
 import androidx.annotation.RequiresApi
 import com.android.dx.stock.ProxyBuilder
 import com.tencent.mm.pluginsdk.ui.chat.ChatFooter
+import com.tencent.mm.ui.LauncherUI
 import com.tencent.mm.ui.MMFragment
 import com.tencent.mm.ui.widget.SwipeBackLayout
 import dev.ujhhgtg.dexsql.meta.DexFieldInfo
@@ -707,6 +708,29 @@ object PredictiveBackGestures : SwitchFeature() {
      */
     private fun isChattingMultiWindow(activity: Activity): Boolean = activity.isInMultiWindowMode
 
+    /**
+     * Collapse the chat `LauncherUI` is showing when a standalone chat page opens above it, so the
+     * page underneath is the home screen and a swipe previews the conversation list. Only applies
+     * when the home page actually has a chat in front; a home page already on its tab list is left
+     * alone. Best effort: the launcher may be pausing or already gone.
+     */
+    private fun closeHomeChatting() {
+        val launcher = LauncherUI.getInstance() ?: return
+        runCatching {
+                if (launcher.isFinishing || launcher.isDestroyed) return@runCatching
+                if (!isLauncherChatForeground(launcher)) return@runCatching
+                launcher
+                    .reflekt()
+                    .firstMethod {
+                        name = "closeChatting"
+                        parameters(Boolean::class)
+                    }
+                    .invoke(false)
+                WeLogger.d(TAG, "closed LauncherUI chat behind the standalone chat page")
+            }
+            .onFailure { WeLogger.w(TAG, "closeHomeChatting failed: $it") }
+    }
+
     /** Null insets (before the first traversal) count as showing, so the page stays legacy. */
     @RequiresApi(Build.VERSION_CODES.R)
     private fun isChattingImeVisible(activity: Activity): Boolean =
@@ -926,7 +950,13 @@ object PredictiveBackGestures : SwitchFeature() {
                         HostKind.LAUNCHER -> LauncherBackHost(activity)
                         HostKind.CONVERSATION -> ConversationBackHost(activity)
                         HostKind.STANDARD -> StandardBackHost(activity)
-                        HostKind.CHATTING -> ChattingBackHost(activity)
+                        HostKind.CHATTING -> {
+                            // The page behind this one is LauncherUI. Leaving its own chat open
+                            // would make a swipe preview the same conversation again instead of the
+                            // home page, so collapse it while the standalone chat is on top.
+                            closeHomeChatting()
+                            ChattingBackHost(activity)
+                        }
                     }
                 val controller = PredictiveBackController.attachTo(activity, host)
                 WeLogger.d(
