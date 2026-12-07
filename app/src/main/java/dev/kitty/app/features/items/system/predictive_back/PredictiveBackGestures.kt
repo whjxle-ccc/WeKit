@@ -12,6 +12,7 @@ import android.content.pm.ApplicationInfo
 import android.os.Build
 import android.os.Bundle
 import android.os.PersistableBundle
+import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -100,6 +101,9 @@ object PredictiveBackGestures : SwitchFeature() {
      * [leavingBackHandlers].
      */
     private const val CHATTING_UI = "com.tencent.mm.ui.chatting.ChattingUI"
+
+    /** How long a page that left a freeform/split window stays on the legacy path. */
+    private const val MULTI_WINDOW_SETTLE_MS = 5_000L
     private const val BASE_CHATTING_UI_FRAGMENT =
         "com.tencent.mm.ui.chatting.BaseChattingUIFragment"
     private const val MULTITASK_UIC = "com.tencent.mm.plugin.multitask.ui.uic.MultiTaskUIC"
@@ -478,6 +482,9 @@ object PredictiveBackGestures : SwitchFeature() {
     private val chatbotUics = WeakHashMap<Activity, Any>()
     private val uicHandlesBack = HashMap<Class<*>, Boolean>()
 
+    /** Activity class name → last time it was seen in a multi-window mode. */
+    private val lastMultiWindowAt = HashMap<String, Long>()
+
     // Read on every pre-draw; a String type would go through Class.forName each time.
     private val mainTabUiClass by lazy { MAIN_TAB_UI.toClass() }
     private val mmActivityClass by lazy { MM_ACTIVITY.toClass() }
@@ -648,14 +655,34 @@ object PredictiveBackGestures : SwitchFeature() {
      */
     @RequiresApi(Build.VERSION_CODES.R)
     fun isChattingIdle(activity: Activity): Boolean =
-        areStandardConsumersIdle(activity) &&
+        !isChattingMultiWindow(activity) &&
+            areStandardConsumersIdle(activity) &&
             !isChattingImeVisible(activity) &&
             !isChattingConsumed(activity)
 
     @RequiresApi(Build.VERSION_CODES.R)
     fun describeChattingState(activity: Activity): String =
-        "standard=${areStandardConsumersIdle(activity)} ime=${isChattingImeVisible(activity)} " +
-            "chat=${isChattingConsumed(activity)}"
+        "multiWindow=${isChattingMultiWindow(activity)} " +
+            "standard=${areStandardConsumersIdle(activity)} " +
+            "ime=${isChattingImeVisible(activity)} chat=${isChattingConsumed(activity)}"
+
+    /**
+     * True while the page is in a freeform/split window, and for [MULTI_WINDOW_SETTLE_MS] after it
+     * left one. An edge swipe inside a floating window belongs to the host, so predictive back never
+     * sees it; and growing the window back to full screen recreates the activity, leaving the old
+     * instance's snapshot as the only preview target — the preview would show another chat page
+     * instead of the page underneath. Both stay legacy until the window mode settles.
+     */
+    private fun isChattingMultiWindow(activity: Activity): Boolean {
+        val now = SystemClock.uptimeMillis()
+        val key = activity.javaClass.name
+        if (activity.isInMultiWindowMode) {
+            lastMultiWindowAt[key] = now
+            return true
+        }
+        val last = lastMultiWindowAt[key] ?: return false
+        return now - last < MULTI_WINDOW_SETTLE_MS
+    }
 
     /** Null insets (before the first traversal) count as showing, so the page stays legacy. */
     @RequiresApi(Build.VERSION_CODES.R)
