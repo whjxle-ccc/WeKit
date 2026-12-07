@@ -25,7 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor as M3LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -210,7 +210,10 @@ fun <T> FloatingBottomBar(
     itemModifier: (index: Int) -> Modifier = { Modifier },
 ) {
     val isInDark = isSystemInDarkTheme()
-    val pillShape = remember { CircleShape }
+    // RoundedCornerShape(50%) instead of CircleShape: miuix 0.9.5's backdrop pipeline derives the
+    // blur region from CornerBasedShape radii, and CircleShape ended up as a circular region
+    // instead of the full pill outline.
+    val pillShape = remember { RoundedCornerShape(percent = 50) }
     val isLiquidGlassMode = mode == FloatingBottomBarMode.LiquidGlass
     val isBlurMode = mode == FloatingBottomBarMode.Blur
     val isGlassTransparent = isLiquidGlassMode && liquidGlassBlurRadius <= 0.dp
