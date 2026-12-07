@@ -389,6 +389,7 @@ dependencies {
     implementation(libs.miuix.blur)
     implementation(libs.miuix.shader)
     implementation(libs.miuix.nav)
+    implementation(libs.materialkolor)
     implementation(libs.scripta.editor)
     implementation(libs.coil)
     implementation(libs.coil.compose)

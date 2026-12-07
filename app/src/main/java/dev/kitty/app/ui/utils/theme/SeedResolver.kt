@@ -4,12 +4,11 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import com.materialkolor.dynamicColorScheme
 
 /**
  * Single source of truth for turning [ThemeSettings] into a concrete accent seed and the derived
@@ -36,24 +35,12 @@ object SeedResolver {
             ThemeSettings.seedColor
         }
 
-    /**
-     * Material 3 [ColorScheme] built from [seed].
-     *
-     * Deliberately does not go through material-kolor's `dynamicColorScheme`: its
-     * `com.materialkolor.scheme.DynamicScheme` hierarchy is stripped by R8 in the payload build
-     * (the classes only ever appear in method signatures), and resolving those signatures at
-     * runtime throws `NoClassDefFoundError` on any attached view. Deriving the key roles from the
-     * seed keeps the visual intent without that dependency at draw time.
-     */
-    fun materialScheme(seed: Int, dark: Boolean): ColorScheme {
-        val seedColor = Color(seed)
-        val base = if (dark) darkColorScheme() else lightColorScheme()
-        return base.copy(
-            primary = seedColor,
-            onPrimary = if (dark) Color.Black else Color.White,
-            primaryContainer = seedColor.copy(alpha = if (dark) 0.35f else 0.20f),
-            secondary = seedColor.copy(alpha = 0.85f),
-            tertiary = seedColor.copy(alpha = 0.70f),
+    /** Material 3 [ColorScheme] generated from [seed] with the current palette style + spec. */
+    fun materialScheme(seed: Int, dark: Boolean): ColorScheme =
+        dynamicColorScheme(
+            seedColor = Color(seed),
+            isDark = dark,
+            style = ThemeSettings.paletteStyle.materialKolor,
+            specVersion = ThemeSettings.effectiveColorSpec.materialKolor,
         )
-    }
 }
