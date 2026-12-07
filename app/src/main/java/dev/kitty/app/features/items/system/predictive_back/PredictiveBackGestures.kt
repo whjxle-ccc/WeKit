@@ -682,10 +682,13 @@ object PredictiveBackGestures : SwitchFeature() {
             "swipe=${chattingSwipeLayout(activity) != null}"
 
     /**
-     * WeChat's own swipe engine for this page, or null while it is off (during the enter animation,
-     * after a pop-out) or already displaced.
+     * WeChat's own swipe engine for this page, or null while it is missing or already displaced.
+     * The gesture switch is off during the chat enter animation and after a pop-out, so a page that
+     * just became full screen from a floating window would wait a second or two before a swipe
+     * answers. Turning the switch on eagerly removes that wait; `ChatSwipeDriver` re-checks the
+     * engine before every session, so an engine that cannot follow the synthetic stream fails the
+     * start instead of moving anything.
      */
-    @RequiresApi(Build.VERSION_CODES.R)
     private fun chattingSwipeLayout(activity: Activity): SwipeBackLayout? {
         val layout =
             activity
@@ -695,7 +698,12 @@ object PredictiveBackGestures : SwitchFeature() {
                     superclass()
                 }
                 .invoke() as? SwipeBackLayout ?: return null
-        if (!fieldSwipeBackGestureEnabled.field.getBoolean(layout)) return null
+        if (!fieldSwipeBackGestureEnabled.field.getBoolean(layout)) {
+            // A refused write must not escape: the controller degrades the whole page on a throw.
+            // Falling back to the original value keeps the pre-existing wait instead.
+            runCatching { fieldSwipeBackGestureEnabled.field.setBoolean(layout, true) }
+            if (!fieldSwipeBackGestureEnabled.field.getBoolean(layout)) return null
+        }
         if (layout.targetContentView.left != 0) return null
         return layout
     }
