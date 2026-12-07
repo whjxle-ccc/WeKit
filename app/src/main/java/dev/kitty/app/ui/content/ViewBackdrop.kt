@@ -268,7 +268,7 @@ class ViewBackdrop(private val graphicsLayer: GraphicsLayer) : Backdrop {
         // is already downscaled, so drawing the full-res capture 1:1 overfills it and the later
         // upscale magnifies the content by exactly `downscaleFactor` (the "zoomed backdrop" bug).
         // Scale the capture down by 1/downscaleFactor so it fits, exactly like LayerBackdrop.
-        downscaleFactor: Float,
+        downscaleFactor: Int,
     ) {
         @Suppress("UNUSED_EXPRESSION") generation
         val view = sourceView ?: return noCapture()
@@ -305,7 +305,7 @@ class ViewBackdrop(private val graphicsLayer: GraphicsLayer) : Backdrop {
         val offsetX = barInWindow.x - viewLocation[0]
         val offsetY = barInWindow.y - viewLocation[1]
 
-        if (downscaleFactor > 1f) {
+        if (downscaleFactor > 1) {
             // Alignment happens in downscaled space; round to an even pixel (matching
             // LayerBackdrop's
             // even-snap for stable box-filter sampling) and report the leftover as a residual so

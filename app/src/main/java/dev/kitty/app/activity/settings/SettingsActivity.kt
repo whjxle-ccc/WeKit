@@ -333,7 +333,7 @@ private fun MainPagerScreen(
             // is flinging or bouncing back. It replaces the pager's own touch scrolling.
             HorizontalPager(
                 state = pagerState,
-                modifier = Modifier.fillMaxSize().pagerGestureOverride(pagerState, flingBehavior),
+                modifier = Modifier.fillMaxSize().pagerGestureOverride(pagerState),
                 userScrollEnabled = false,
                 flingBehavior = flingBehavior,
                 pageNestedScrollConnection = PagerGestureNestedScrollConnection,
