@@ -31,10 +31,6 @@ fun BackdropEffectScope.lens(
     if (!isRuntimeShaderSupported()) return
     if (refractionHeight <= 0f || refractionAmount <= 0f) return
 
-    if (padding < refractionAmount) {
-        padding = refractionAmount
-    }
-
     val radii = roundedRectCornerRadii() ?: return
 
     val dispersionEnabled = chromaticAberration > 0f
@@ -49,7 +45,6 @@ fun BackdropEffectScope.lens(
     val sf = downscaleFactor.coerceAtLeast(1f)
     val scaledSizeW = size.width / sf
     val scaledSizeH = size.height / sf
-    val scaledPadding = padding / sf
     val scaledRefractionHeight = refractionHeight / sf
     val scaledRefractionAmount = refractionAmount / sf
     val scaledRadii = FloatArray(radii.size) { radii[it] / sf }
@@ -60,7 +55,9 @@ fun BackdropEffectScope.lens(
         uniformShaderName = "content",
     ) {
         setFloatUniform("size", scaledSizeW, scaledSizeH)
-        setFloatUniform("offset", -scaledPadding, -scaledPadding)
+        // miuix 0.9.5 rewrote the blur pipeline: `padding` no longer shifts the shader
+        // origin, so the old -padding offset moved the lens centre off the pill.
+        setFloatUniform("offset", 0f, 0f)
         setFloatUniform("cornerRadii", scaledRadii)
         setFloatUniform("refractionHeight", scaledRefractionHeight)
         setFloatUniform("refractionAmount", -scaledRefractionAmount)

@@ -465,10 +465,10 @@ fun <T> FloatingBottomBar(
                                             liquidGlassBlurRadius.toPx(),
                                             liquidGlassBlurRadius.toPx(),
                                         )
-                                        // lens(
-                                        // refractionHeight = 24.dp.toPx(),
-                                        // refractionAmount = 24.dp.toPx(),
-                                        // )
+                                        lens(
+                                            refractionHeight = 24.dp.toPx(),
+                                            refractionAmount = 24.dp.toPx(),
+                                        )
                                     }
                                 },
                                 onDrawFront = {
@@ -565,10 +565,10 @@ fun <T> FloatingBottomBar(
                                 if (!isGlassTransparent) {
                                     vibrancy()
                                     blur(liquidGlassBlurRadius.toPx(), liquidGlassBlurRadius.toPx())
-                                    // lens(
-                                    // refractionHeight = 24.dp.toPx(),
-                                    // refractionAmount = 24.dp.toPx(),
-                                    // )
+                                    lens(
+                                        refractionHeight = 24.dp.toPx(),
+                                        refractionAmount = 24.dp.toPx(),
+                                    )
                                 }
                             },
                             onDrawSurface = { drawRect(containerColor) },
@@ -607,12 +607,12 @@ fun <T> FloatingBottomBar(
                                         liquidGlassBlurRadius.toPx(),
                                         liquidGlassBlurRadius.toPx(),
                                     )
-                                    // lens(
-                                    // refractionHeight = 10.dp.toPx() * dampedDragAnimation.pressProgress,
-                                    // refractionAmount = 14.dp.toPx() * dampedDragAnimation.pressProgress,
-                                    // depthEffect = true,
-                                    // chromaticAberration = 0.5f,
-                                    // )
+                                    lens(
+                                        refractionHeight = 10.dp.toPx() * dampedDragAnimation.pressProgress,
+                                        refractionAmount = 14.dp.toPx() * dampedDragAnimation.pressProgress,
+                                        depthEffect = true,
+                                        chromaticAberration = 0.5f,
+                                    )
                                 }
                             },
                             onDrawFront = {
