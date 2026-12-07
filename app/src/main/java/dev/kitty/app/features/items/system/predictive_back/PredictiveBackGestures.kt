@@ -656,15 +656,53 @@ object PredictiveBackGestures : SwitchFeature() {
     @RequiresApi(Build.VERSION_CODES.R)
     fun isChattingIdle(activity: Activity): Boolean =
         !isChattingMultiWindow(activity) &&
-            areStandardConsumersIdle(activity) &&
             !isChattingImeVisible(activity) &&
-            !isChattingConsumed(activity)
+            !isChattingConsumed(activity) &&
+            areStandardConsumersIdle(activity) &&
+            chattingSwipeLayout(activity) == null
+
+    /**
+     * [activity]'s chat swipe engine when a driven swipe would leave the page right now. Driving it
+     * reproduces the in-window chat's slide-out; the platform preview cannot, because a standalone
+     * chat activity has no drawable page underneath and falls back to a stale task snapshot.
+     */
+    @RequiresApi(Build.VERSION_CODES.R)
+    fun readyChattingChatSwipeLayout(activity: Activity): SwipeBackLayout? {
+        if (
+            isChattingMultiWindow(activity) ||
+                isChattingImeVisible(activity) ||
+                isChattingConsumed(activity) ||
+                !areStandardConsumersIdle(activity)
+        )
+            return null
+        return chattingSwipeLayout(activity)
+    }
 
     @RequiresApi(Build.VERSION_CODES.R)
     fun describeChattingState(activity: Activity): String =
         "multiWindow=${isChattingMultiWindow(activity)} " +
             "standard=${areStandardConsumersIdle(activity)} " +
-            "ime=${isChattingImeVisible(activity)} chat=${isChattingConsumed(activity)}"
+            "ime=${isChattingImeVisible(activity)} chat=${isChattingConsumed(activity)} " +
+            "swipe=${chattingSwipeLayout(activity) != null}"
+
+    /**
+     * WeChat's own swipe engine for this page, or null while it is off (during the enter animation,
+     * after a pop-out) or already displaced.
+     */
+    @RequiresApi(Build.VERSION_CODES.R)
+    private fun chattingSwipeLayout(activity: Activity): SwipeBackLayout? {
+        val layout =
+            activity
+                .reflekt()
+                .firstMethod {
+                    name = "getSwipeBackLayout"
+                    superclass()
+                }
+                .invoke() as? SwipeBackLayout ?: return null
+        if (!fieldSwipeBackGestureEnabled.field.getBoolean(layout)) return null
+        if (layout.targetContentView.left != 0) return null
+        return layout
+    }
 
     /**
      * True while the page is in a freeform/split window, and for [MULTI_WINDOW_SETTLE_MS] after it
