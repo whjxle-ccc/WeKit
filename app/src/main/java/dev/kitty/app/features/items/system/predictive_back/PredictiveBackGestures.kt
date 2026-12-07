@@ -102,8 +102,12 @@ object PredictiveBackGestures : SwitchFeature() {
      */
     private const val CHATTING_UI = "com.tencent.mm.ui.chatting.ChattingUI"
 
-    /** How long a page that left a freeform/split window stays on the legacy path. */
-    private const val MULTI_WINDOW_SETTLE_MS = 5_000L
+    /**
+     * How long a page that left a freeform/split window stays on the legacy path. Only needs to
+     * cover the activity recreate a window-mode change triggers; a driven swipe does not depend on a
+     * task snapshot, so there is nothing to wait for beyond that.
+     */
+    private const val MULTI_WINDOW_SETTLE_MS = 800L
     private const val BASE_CHATTING_UI_FRAGMENT =
         "com.tencent.mm.ui.chatting.BaseChattingUIFragment"
     private const val MULTITASK_UIC = "com.tencent.mm.plugin.multitask.ui.uic.MultiTaskUIC"
