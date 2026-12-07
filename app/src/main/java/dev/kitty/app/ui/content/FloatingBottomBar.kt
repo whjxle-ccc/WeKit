@@ -25,7 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LocalContentColor as M3LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -210,10 +210,7 @@ fun <T> FloatingBottomBar(
     itemModifier: (index: Int) -> Modifier = { Modifier },
 ) {
     val isInDark = isSystemInDarkTheme()
-    // RoundedCornerShape(50%) instead of CircleShape: miuix 0.9.5's backdrop pipeline derives the
-    // blur region from CornerBasedShape radii, and CircleShape ended up as a circular region
-    // instead of the full pill outline.
-    val pillShape = remember { RoundedCornerShape(percent = 50) }
+    val pillShape = remember { CircleShape }
     val isLiquidGlassMode = mode == FloatingBottomBarMode.LiquidGlass
     val isBlurMode = mode == FloatingBottomBarMode.Blur
     val isGlassTransparent = isLiquidGlassMode && liquidGlassBlurRadius <= 0.dp
@@ -468,11 +465,10 @@ fun <T> FloatingBottomBar(
                                             liquidGlassBlurRadius.toPx(),
                                             liquidGlassBlurRadius.toPx(),
                                         )
-                                        // lens(
-                                        // refractionHeight = 24.dp.toPx(),
-                                        // refractionAmount = 24.dp.toPx(),
-                                        // )
-
+                                        lens(
+                                            refractionHeight = 24.dp.toPx(),
+                                            refractionAmount = 24.dp.toPx(),
+                                        )
                                     }
                                 },
                                 onDrawFront = {
@@ -569,11 +565,10 @@ fun <T> FloatingBottomBar(
                                 if (!isGlassTransparent) {
                                     vibrancy()
                                     blur(liquidGlassBlurRadius.toPx(), liquidGlassBlurRadius.toPx())
-                                    // lens(
-                                    // refractionHeight = 24.dp.toPx(),
-                                    // refractionAmount = 24.dp.toPx(),
-                                    // )
-
+                                    lens(
+                                        refractionHeight = 24.dp.toPx(),
+                                        refractionAmount = 24.dp.toPx(),
+                                    )
                                 }
                             },
                             onDrawSurface = { drawRect(containerColor) },
@@ -612,13 +607,12 @@ fun <T> FloatingBottomBar(
                                         liquidGlassBlurRadius.toPx(),
                                         liquidGlassBlurRadius.toPx(),
                                     )
-                                    // lens(
-                                    // refractionHeight = 10.dp.toPx() * dampedDragAnimation.pressProgress,
-                                    // refractionAmount = 14.dp.toPx() * dampedDragAnimation.pressProgress,
-                                    // depthEffect = true,
-                                    // chromaticAberration = 0.5f,
-                                    // )
-
+                                    lens(
+                                        refractionHeight = 10.dp.toPx() * dampedDragAnimation.pressProgress,
+                                        refractionAmount = 14.dp.toPx() * dampedDragAnimation.pressProgress,
+                                        depthEffect = true,
+                                        chromaticAberration = 0.5f,
+                                    )
                                 }
                             },
                             onDrawFront = {
@@ -675,7 +669,7 @@ fun <T> FloatingBottomBar(
                                     }
                             }
                             .clip(pillShape)
-                            .background(colors.indicatorColor.copy(alpha = 0.10f), pillShape)
+                            .background(colors.indicatorColor.copy(alpha = 0.15f), pillShape)
                             .height(56.dp)
                             .width(tabWidthDp),
                     // Force start alignment for the Box container to prevent centering

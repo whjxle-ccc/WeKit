@@ -31,6 +31,10 @@ fun BackdropEffectScope.lens(
     if (!isRuntimeShaderSupported()) return
     if (refractionHeight <= 0f || refractionAmount <= 0f) return
 
+    if (padding < refractionAmount) {
+        padding = refractionAmount
+    }
+
     val radii = roundedRectCornerRadii() ?: return
 
     val dispersionEnabled = chromaticAberration > 0f
@@ -42,14 +46,13 @@ fun BackdropEffectScope.lens(
         }
     val key = if (dispersionEnabled) "LiquidGlassLensDispersion" else "LiquidGlassLens"
 
-    // miuix 0.9.5 no longer runs the effect shader in downscaled texture space: the uniforms are
-    // consumed at full resolution, so dividing by downscaleFactor made the refraction offsets and
-    // radii sf times too large (the pill showed a magnified blob instead of a rim).
-    val scaledSizeW = size.width
-    val scaledSizeH = size.height
-    val scaledRefractionHeight = refractionHeight
-    val scaledRefractionAmount = refractionAmount
-    val scaledRadii = radii.copyOf()
+    val sf = downscaleFactor.coerceAtLeast(1f)
+    val scaledSizeW = size.width / sf
+    val scaledSizeH = size.height / sf
+    val scaledPadding = padding / sf
+    val scaledRefractionHeight = refractionHeight / sf
+    val scaledRefractionAmount = refractionAmount / sf
+    val scaledRadii = FloatArray(radii.size) { radii[it] / sf }
 
     runtimeShaderEffect(
         key = key,
@@ -57,9 +60,7 @@ fun BackdropEffectScope.lens(
         uniformShaderName = "content",
     ) {
         setFloatUniform("size", scaledSizeW, scaledSizeH)
-        // miuix 0.9.5 rewrote the blur pipeline: `padding` no longer shifts the shader
-        // origin, so the old -padding offset moved the lens centre off the pill.
-        setFloatUniform("offset", 0f, 0f)
+        setFloatUniform("offset", -scaledPadding, -scaledPadding)
         setFloatUniform("cornerRadii", scaledRadii)
         setFloatUniform("refractionHeight", scaledRefractionHeight)
         setFloatUniform("refractionAmount", -scaledRefractionAmount)
