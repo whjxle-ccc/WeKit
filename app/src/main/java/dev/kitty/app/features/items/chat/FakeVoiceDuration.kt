@@ -34,6 +34,15 @@ object FakeVoiceDuration : ClickableFeature() {
     }
     private const val KEY_DURATION = "fake_voice_duration"
 
+    /**
+     * The duration every outgoing voice should report, in milliseconds, or null when the feature is
+     * off. Senders that do not go through WeChat's own recorder consult this before measuring.
+     */
+    fun durationOverride(): Long? {
+        if (!isEnabled) return null
+        return KvStore.getLongOrDef(KEY_DURATION, 0L).takeIf { it > 0 }
+    }
+
     override fun onEnable() {
         methodVoiceRecorderGetLength.hookBefore {
             result = KvStore.getLongOrDef(KEY_DURATION, 0L)

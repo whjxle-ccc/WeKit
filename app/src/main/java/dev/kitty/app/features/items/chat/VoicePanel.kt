@@ -386,13 +386,16 @@ object VoicePanel : SwitchFeature() {
                     // Remote providers frequently expose a placeholder duration (RingDuoDuo, in
                     // particular, reports the same value for every track). The downloaded file is
                     // authoritative; only trust the cached metadata for local files.
-                    val durationMs =
+                    val measuredMs =
                         if (item.localPath == null) {
                             AudioUtils.getDurationMs(resolvedPath).coerceAtLeast(0L)
                         } else {
                             item.durationMs.takeIf { it > 0 }
                                 ?: AudioUtils.getDurationMs(resolvedPath).coerceAtLeast(0L)
                         }
+                    // 伪装语音时长 replaces the length every outgoing voice reports; this path never
+                    // touches WeChat's recorder, so the hook there cannot cover it.
+                    val durationMs = FakeVoiceDuration.durationOverride() ?: measuredMs
                     val sourceFormat =
                         MediaFileTypeDetector.detectAudio(source)
                             ?: error(localizedString(R.string.chat_voice_unsupported_format))

@@ -14,6 +14,7 @@ import androidx.lifecycle.lifecycleScope
 import dev.kitty.app.R
 import dev.kitty.app.activity.TransparentActivity
 import dev.kitty.app.features.api.core.WeMessageApi
+import dev.kitty.app.features.items.chat.FakeVoiceDuration
 import dev.kitty.app.i18n.localizedString
 import dev.kitty.app.ui.content.AlertDialogContent
 import dev.kitty.app.ui.content.TextButton
@@ -95,7 +96,11 @@ fun selectAndSendVoice(context: Context, currentConv: String) {
                             DisposableEffect(tempPath) {
                                 onDispose { tempPath.deleteIfExists() }
                             }
-                            var durationInput by remember { mutableStateOf(durationMs.toString()) }
+                            var durationInput by remember {
+                                mutableStateOf(
+                                    (FakeVoiceDuration.durationOverride() ?: durationMs).toString(),
+                                )
+                            }
                             AlertDialogContent(
                                 title = {
                                     Text(stringResource(R.string.chat_voice_file_send_title))
