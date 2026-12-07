@@ -93,6 +93,13 @@ object PredictiveBackGestures : SwitchFeature() {
     private const val MM_FRAGMENT = "com.tencent.mm.ui.MMFragment"
     private const val MAIN_UI = "com.tencent.mm.ui.conversation.MainUI"
     private const val MORE_TAB_UI = "com.tencent.mm.ui.MoreTabUI"
+    /**
+     * The standalone chat activity reached from a notification, a floating window or any other
+     * entry that bypasses the home screen. Its own back handling is a mix of "leave" and "consume"
+     * (panels, voice input, multi-select), so it is modelled explicitly instead of being listed in
+     * [leavingBackHandlers].
+     */
+    private const val CHATTING_UI = "com.tencent.mm.ui.chatting.ChattingUI"
     private const val BASE_CHATTING_UI_FRAGMENT =
         "com.tencent.mm.ui.chatting.BaseChattingUIFragment"
     private const val MULTITASK_UIC = "com.tencent.mm.plugin.multitask.ui.uic.MultiTaskUIC"
@@ -419,6 +426,9 @@ object PredictiveBackGestures : SwitchFeature() {
         LAUNCHER,
         CONVERSATION,
         STANDARD,
+
+        /** [CHATTING_UI]: the chat activity opened without going through the home UI. */
+        CHATTING,
     }
 
     private val hostKinds = HashMap<String, HostKind?>()
@@ -438,6 +448,10 @@ object PredictiveBackGestures : SwitchFeature() {
     private fun classify(className: String): HostKind? {
         if (className == LAUNCHER_UI) return HostKind.LAUNCHER
         val chain = generateSequence(className.toClassOrNull()) { it.superclass }.toList()
+        // The standalone chat page is opted in explicitly: its own back handling mixes leaving with
+        // consuming (panels, voice input, multi-select), so the `declaresBackHandler` check below
+        // would keep it legacy and it would never preview the page underneath.
+        if (chain.any { it.name == CHATTING_UI }) return HostKind.CHATTING
         val modelledBase = chain.indexOfFirst {
             it.name == BASE_CONVERSATION_UI || it.name == MM_FRAGMENT_ACTIVITY
         }
@@ -623,6 +637,49 @@ object PredictiveBackGestures : SwitchFeature() {
             "vas=${isVasMode(activity)} listeners=${hasBackListeners(activity)} " +
             "search=${isActionBarSearchExpanded(activity)} uic=${backHandlingUic(activity)?.javaClass?.name} " +
             "androidx=${hasEnabledAndroidxBackCallback(activity)}"
+
+    // --- ChattingUI: the standalone chat page opened without the home UI ---
+
+    /**
+     * True when a legacy BACK would leave [activity] instead of a chat panel closing first.
+     * Mirrors [readyChatSwipeLayout]'s consumer set, but reads it from the activity's own view tree
+     * because the chat fragment is not reachable from this activity the way it is from
+     * `BaseConversationUI`.
+     */
+    @RequiresApi(Build.VERSION_CODES.R)
+    fun isChattingIdle(activity: Activity): Boolean =
+        areStandardConsumersIdle(activity) &&
+            !isChattingImeVisible(activity) &&
+            !isChattingConsumed(activity)
+
+    @RequiresApi(Build.VERSION_CODES.R)
+    fun describeChattingState(activity: Activity): String =
+        "standard=${areStandardConsumersIdle(activity)} ime=${isChattingImeVisible(activity)} " +
+            "chat=${isChattingConsumed(activity)}"
+
+    /** Null insets (before the first traversal) count as showing, so the page stays legacy. */
+    @RequiresApi(Build.VERSION_CODES.R)
+    private fun isChattingImeVisible(activity: Activity): Boolean =
+        activity.window.decorView.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) ?: true
+
+    /**
+     * True when the chat page would take BACK before the activity leaves: an expanded footer panel,
+     * voice input, the full-screen editor, the language chooser or the multi-select button bar —
+     * the same set [readyChatSwipeLayout] rejects a swipe on. Without a visible footer the page is
+     * not a chat (a `ChattingUI` subclass), so it counts as consuming and stays legacy.
+     */
+    private fun isChattingConsumed(activity: Activity): Boolean {
+        val root = activity.window.decorView as ViewGroup
+        val footer =
+            root.findFirst { it is ChatFooter && it.isShown } as ChatFooter? ?: return true
+        if (footer.panelType != 0 || fieldFooterVoiceInput.field.getBoolean(footer)) return true
+        val fullScreenEdit = fieldFooterFullScreenEdit.field.get(footer)!!
+        if (methodFullScreenEditActive.method.invoke(fullScreenEdit) as Boolean) return true
+        if (root.findFirst { it.isShown && it.javaClass.isNamed(LANGUAGE_CHOICE_LAYOUT) } != null)
+            return true
+        if (root.findFirst { it.isShown && it.javaClass.isNamed(MORE_BTN_BAR) } != null) return true
+        return false
+    }
 
     private fun isMultiTaskPanelOpen(activity: Activity): Boolean {
         val uic = multiTaskUics[activity] ?: return false
@@ -819,6 +876,7 @@ object PredictiveBackGestures : SwitchFeature() {
                         HostKind.LAUNCHER -> LauncherBackHost(activity)
                         HostKind.CONVERSATION -> ConversationBackHost(activity)
                         HostKind.STANDARD -> StandardBackHost(activity)
+                        HostKind.CHATTING -> ChattingBackHost(activity)
                     }
                 val controller = PredictiveBackController.attachTo(activity, host)
                 WeLogger.d(

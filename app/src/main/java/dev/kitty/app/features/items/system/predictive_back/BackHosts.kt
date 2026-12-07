@@ -81,3 +81,16 @@ class StandardBackHost(private val activity: Activity) : BackHost {
 
     override fun describe() = PredictiveBackGestures.describeStandardState(activity)
 }
+
+/**
+ * `ChattingUI`: the standalone chat activity reached from a notification, a floating window or any
+ * other entry that bypasses the home screen. Once the page's own consumers are idle, BACK leaves for
+ * the previous activity, so the platform previews it with its cross-activity animation.
+ */
+class ChattingBackHost(private val activity: Activity) : BackHost {
+    @RequiresApi(Build.VERSION_CODES.R)
+    override fun isIdle() = PredictiveBackGestures.isChattingIdle(activity)
+
+    @RequiresApi(Build.VERSION_CODES.R)
+    override fun describe() = PredictiveBackGestures.describeChattingState(activity)
+}
