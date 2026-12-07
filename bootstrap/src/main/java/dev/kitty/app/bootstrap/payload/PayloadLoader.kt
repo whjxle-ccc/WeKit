@@ -453,11 +453,14 @@ object PayloadLoader {
             // files; the payload loader verifies and then loads these copies itself.
             // Hardened ROMs can refuse individual chmod calls; only readability/executability are
             // required for dlopen, so a copy that merely stays writable is logged instead of
-            // aborting the whole bootstrap.
-            val readable = target.setReadable(true, true)
-            val executable = target.setExecutable(true, true)
+            // aborting the whole bootstrap. A refused chmod is accepted too when the copy already
+            // has the bit, which happens when the umask or a permissions daemon got there first.
+            target.setReadable(true, true)
+            target.setExecutable(true, true)
             val readOnly = target.setWritable(false, false)
-            check(readable && executable) { "cannot prepare native library: $target" }
+            check(target.canRead() && target.canExecute()) {
+                "cannot prepare native library: $target"
+            }
             if (!readOnly) BootstrapLog.w("payload loader", "native library stays writable: $target")
         }
     }
