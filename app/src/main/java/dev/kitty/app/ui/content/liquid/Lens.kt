@@ -42,12 +42,14 @@ fun BackdropEffectScope.lens(
         }
     val key = if (dispersionEnabled) "LiquidGlassLensDispersion" else "LiquidGlassLens"
 
-    val sf = downscaleFactor.coerceAtLeast(1f)
-    val scaledSizeW = size.width / sf
-    val scaledSizeH = size.height / sf
-    val scaledRefractionHeight = refractionHeight / sf
-    val scaledRefractionAmount = refractionAmount / sf
-    val scaledRadii = FloatArray(radii.size) { radii[it] / sf }
+    // miuix 0.9.5 no longer runs the effect shader in downscaled texture space: the uniforms are
+    // consumed at full resolution, so dividing by downscaleFactor made the refraction offsets and
+    // radii sf times too large (the pill showed a magnified blob instead of a rim).
+    val scaledSizeW = size.width
+    val scaledSizeH = size.height
+    val scaledRefractionHeight = refractionHeight
+    val scaledRefractionAmount = refractionAmount
+    val scaledRadii = radii.copyOf()
 
     runtimeShaderEffect(
         key = key,
