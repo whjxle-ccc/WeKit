@@ -933,8 +933,12 @@ object PredictiveBackGestures : SwitchFeature() {
                 val info =
                     record.reflekt().firstField { name = "activityInfo" }.get() as ActivityInfo
                 val intent = record.reflekt().firstField { name = "intent" }.get() as Intent?
-                if (isModuleActivity(info, intent) || hostKindOf(info.name) != null)
-                    PredictiveBackFlags.enable(info)
+                val kind = hostKindOf(info.name)
+                if (isModuleActivity(info, intent) || kind != null) PredictiveBackFlags.enable(info)
+                // Collapse the home page's inline chat while it is still on screen: once the
+                // standalone chat covers it, it never gets another draw pass and a driven swipe
+                // would uncover a blank home page instead of the conversation list.
+                if (kind == HostKind.CHATTING) closeHomeChatting()
             }
 
         Activity::class.reflekt()
@@ -950,13 +954,7 @@ object PredictiveBackGestures : SwitchFeature() {
                         HostKind.LAUNCHER -> LauncherBackHost(activity)
                         HostKind.CONVERSATION -> ConversationBackHost(activity)
                         HostKind.STANDARD -> StandardBackHost(activity)
-                        HostKind.CHATTING -> {
-                            // The page behind this one is LauncherUI. Leaving its own chat open
-                            // would make a swipe preview the same conversation again instead of the
-                            // home page, so collapse it while the standalone chat is on top.
-                            closeHomeChatting()
-                            ChattingBackHost(activity)
-                        }
+                        HostKind.CHATTING -> ChattingBackHost(activity)
                     }
                 val controller = PredictiveBackController.attachTo(activity, host)
                 WeLogger.d(
