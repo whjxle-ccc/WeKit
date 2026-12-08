@@ -50,6 +50,12 @@ object BackupCoordinator {
     /** SQLite lock wait for the snapshot; WeChat keeps a writer busy, so keep it short. */
     private const val BUSY_TIMEOUT_MS = 3_000L
 
+    /**
+     * Everything that carries user configuration. `python/data` is deliberately absent: it holds
+     * the Python runtime's installed packages and caches, which are rebuilt from the dependency
+     * declarations, and it alone made a backup 332 MB — far past what a document provider will
+     * accept in one write.
+     */
     private val managedDirectories =
         listOf(
             "assets",
@@ -59,7 +65,6 @@ object BackupCoordinator {
             "scripts_java",
             "scripts_python",
             "agent/skills",
-            "python/data",
         )
 
     /** Explicitly owned root files. Caches and logs are intentionally excluded. */
