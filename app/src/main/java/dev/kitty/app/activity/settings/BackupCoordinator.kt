@@ -20,6 +20,7 @@ import java.nio.channels.FileLock
 import java.nio.file.StandardOpenOption
 import java.security.MessageDigest
 import java.util.UUID
+import java.util.zip.CRC32
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
@@ -50,11 +51,15 @@ object BackupCoordinator {
     /** SQLite lock wait for the snapshot; WeChat keeps a writer busy, so keep it short. */
     private const val BUSY_TIMEOUT_MS = 3_000L
 
+    /** Above this size an entry is stored instead of deflated. */
+    private const val STORE_THRESHOLD_BYTES = 256L * 1024
+
     /**
-     * Everything that carries user configuration. `python/data` is deliberately absent: it holds
-     * the Python runtime's installed packages and caches, which are rebuilt from the dependency
-     * declarations, and it alone made a backup 332 MB — far past what a document provider will
-     * accept in one write.
+     * Everything the user would want back: settings, themes, stickers, voice packs, scripts and
+     * agent skills.
+     *
+     * `python/data` stays out — it holds the Python runtime's installed packages, is rebuildable
+     * from the dependency declarations, and grows without bound.
      */
     private val managedDirectories =
         listOf(
@@ -66,6 +71,12 @@ object BackupCoordinator {
             "scripts_python",
             "agent/skills",
         )
+
+    /**
+     * Directories earlier backups may still carry. They are skipped on import rather than rejected,
+     * so a package made before the export scope was trimmed still restores its configuration.
+     */
+    private val legacyExcludedDirectories = listOf("python/data")
 
     /** Explicitly owned root files. Caches and logs are intentionally excluded. */
     private val managedFiles = emptyList<String>()
@@ -296,7 +307,32 @@ object BackupCoordinator {
     }
 
     private fun writeFile(zip: ZipOutputStream, path: String, file: File) {
-        FileInputStream(file).use { writeFile(zip, path, it) }
+        val length = file.length()
+        val entry =
+            if (length >= STORE_THRESHOLD_BYTES) {
+                // Sticker and voice packs are already-compressed media: deflating them costs seconds
+                // and saves nothing, and STORED needs the CRC up front.
+                val crc = CRC32()
+                file.inputStream().use { input ->
+                    val buffer = ByteArray(64 * 1024)
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read == -1) break
+                        crc.update(buffer, 0, read)
+                    }
+                }
+                ZipEntry(path).apply {
+                    method = ZipEntry.STORED
+                    size = length
+                    compressedSize = length
+                    this.crc = crc.value
+                }
+            } else {
+                ZipEntry(path)
+            }
+        zip.putNextEntry(entry)
+        file.inputStream().use { it.copyTo(zip) }
+        zip.closeEntry()
     }
 
     private fun writeFile(zip: ZipOutputStream, path: String, content: ByteArray) =
@@ -321,9 +357,15 @@ object BackupCoordinator {
                     path == MANIFEST ||
                         path == DATABASE ||
                         managedFiles.contains(path) ||
-                        managedDirectories.any { path.startsWith("$it/") },
+                        managedDirectories.any { path.startsWith("$it/") } ||
+                        legacyExcludedDirectories.any { path.startsWith("$it/") },
                 ) {
                     "备份包含不允许的文件：$path"
+                }
+                if (legacyExcludedDirectories.any { path.startsWith("$it/") }) {
+                    // Downloaded assets from an older package; restore only the configuration.
+                    entry = zip.nextEntry
+                    continue
                 }
                 val destination = File(staging, path)
                 destination.parentFile?.mkdirs()
