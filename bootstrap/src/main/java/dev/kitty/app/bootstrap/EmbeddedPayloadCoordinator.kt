@@ -75,11 +75,19 @@ object EmbeddedPayloadCoordinator {
         val bootstrapApk = File(loaderService.mainModulePath)
         BootstrapNativeLibraries.initialize(application, bootstrapApk)
         check(Looper.myLooper() == Looper.getMainLooper())
-        val loaded = PayloadLoader.prepareEmbedded(
-            bootstrapApk,
-            File(application.noBackupFilesDir, "kitty-loader/native"),
-            EmbeddedPayloadCoordinator::class.java.classLoader!!,
-        )
+        val nativeRoot = File(application.noBackupFilesDir, "kitty-loader/native")
+        val hostClassLoader = EmbeddedPayloadCoordinator::class.java.classLoader!!
+        // Extraction occasionally fails on hardened ROMs (a chmod the kernel rejects, a short
+        // write). A fresh attempt uses a new directory, so one retry recovers without the restart
+        // the failure dialog would otherwise demand.
+        val loaded =
+            runCatching { PayloadLoader.prepareEmbedded(bootstrapApk, nativeRoot, hostClassLoader) }
+                .onFailure {
+                    BootstrapLog.w(TAG, "embedded payload extraction failed, retrying once: $it")
+                }
+                .getOrElse {
+                    PayloadLoader.prepareEmbedded(bootstrapApk, nativeRoot, hostClassLoader)
+                }
         prepared = loaded
         val environment = PayloadEnvironment(
             application,

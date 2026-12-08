@@ -446,6 +446,10 @@ object PayloadLoader {
                         crc.update(bytes, 0, count)
                         output.write(bytes, 0, count)
                     }
+                    // The payload loads these copies immediately afterwards. Without a flush a
+                    // hardened ROM can still hand `dlopen` a short or stale mapping, which surfaces
+                    // as "couldn't find libxxx.so" for a library that was just extracted.
+                    output.fd.sync()
                 }
             }
             check(size == entry.size && crc.value == entry.crc) { "native entry CRC/length mismatch: ${entry.name}" }
@@ -458,6 +462,12 @@ object PayloadLoader {
             target.setReadable(true, true)
             target.setExecutable(true, true)
             val readOnly = target.setWritable(false, false)
+            if (!target.canRead() || !target.canExecute()) {
+                // A hardened ROM occasionally drops the first chmod on a freshly written file;
+                // one retry is enough there and costs nothing when the first one took.
+                target.setReadable(true, true)
+                target.setExecutable(true, true)
+            }
             check(target.canRead() && target.canExecute()) {
                 "cannot prepare native library: $target"
             }
