@@ -77,7 +77,10 @@ object BackupCoordinator {
     fun create(context: Context, output: File): Result =
         withStorageLock(context) {
             val root = storageRoot(context)
-            require(root.isDirectory) { "Kitty 数据目录不存在" }
+            // The module root can legitimately be missing: nothing creates it until a theme, script
+            // or extension pack is installed, and `createDirsSafe` swallows a refused mkdir. Its
+            // absence must not fail the export — the database alone is the whole configuration, and
+            // the loops below skip whatever is not there.
             val database = KittyDatabase.file
             require(database.isFile) { "统一数据库不存在，无法创建完整备份" }
 
