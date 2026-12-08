@@ -745,17 +745,28 @@ object PredictiveBackGestures : SwitchFeature() {
 
     /**
      * WeChat switches the chat swipe off during the enter animation and turns it back on its own
-     * schedule. [chattingSwipeLayout] forces it on, but that only runs from the pre-draw pass, and a
-     * page that never repaints never asks — so the first swipe of a freshly opened chat page found
-     * the engine still off and produced no preview, while the repaint the swipe itself caused made
-     * every later one work. Walking the first frames here removes that first-swipe penalty.
+     * schedule. [chattingSwipeLayout] forces the switch on, but that only runs from the pre-draw
+     * pass, and a page that never repaints never asks. Worse, the engine rejects the first synthetic
+     * stream a newly enabled page receives, so the very first swipe produced nothing while the one
+     * after it worked.
+     *
+     * Walk the first frames here and drive one throwaway session until the engine accepts it: the
+     * cost is a swipe that cancels itself inside the enter animation (invisible), and the first real
+     * swipe then finds an engine that already answers.
      */
     private fun primeChattingSwipe(activity: Activity) {
         val decor = activity.window.decorView
         val deadline = SystemClock.uptimeMillis() + PRIME_TIMEOUT_MS
         fun step() {
             if (activity.isFinishing || SystemClock.uptimeMillis() > deadline) return
-            if (chattingSwipeLayout(activity) != null) return
+            val layout = chattingSwipeLayout(activity)
+            if (layout != null) {
+                val primed = ChatSwipeDriver.start(layout, layout.targetContentView)
+                if (primed != null) {
+                    primed.cancel()
+                    return
+                }
+            }
             decor.postOnAnimation { step() }
         }
         decor.post(::step)
