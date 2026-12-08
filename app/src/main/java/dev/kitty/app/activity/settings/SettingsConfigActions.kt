@@ -36,10 +36,21 @@ object SettingsConfigActions {
                             )
                         val result = runCatching {
                             BackupCoordinator.create(platformContext, temporary)
-                            platformContext.contentResolver.openOutputStream(uri, "w")!!.use {
+                            WeLogger.d(
+                                "BackupCoordinator",
+                                "export package ready: ${temporary.length()} bytes",
+                            )
+                            // "wt" truncates. Some ROM document providers treat a plain "w" as a
+                            // positioned write and leave a stale or empty document behind.
+                            platformContext.contentResolver.openOutputStream(uri, "wt")!!.use {
                                 output ->
                                 temporary.inputStream().use { it.copyTo(output) }
+                                output.flush()
                             }
+                            WeLogger.d(
+                                "BackupCoordinator",
+                                "export written for ${uri.scheme}/${uri.authority}",
+                            )
                         }
                         result.exceptionOrNull()?.let {
                             showToastSuspend(localizedString(R.string.config_export_failed))
