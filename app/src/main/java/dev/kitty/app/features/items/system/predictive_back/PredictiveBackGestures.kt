@@ -12,6 +12,7 @@ import android.content.pm.ApplicationInfo
 import android.os.Build
 import android.os.Bundle
 import android.os.PersistableBundle
+import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -101,6 +102,9 @@ object PredictiveBackGestures : SwitchFeature() {
      * [leavingBackHandlers].
      */
     private const val CHATTING_UI = "com.tencent.mm.ui.chatting.ChattingUI"
+
+    /** How long the first frames keep asking the chat swipe engine to come up. */
+    private const val PRIME_TIMEOUT_MS = 2_000L
 
     private const val BASE_CHATTING_UI_FRAGMENT =
         "com.tencent.mm.ui.chatting.BaseChattingUIFragment"
@@ -739,6 +743,24 @@ object PredictiveBackGestures : SwitchFeature() {
             .onFailure { WeLogger.w(TAG, "closeHomeChatting failed: $it") }
     }
 
+    /**
+     * WeChat switches the chat swipe off during the enter animation and turns it back on its own
+     * schedule. [chattingSwipeLayout] forces it on, but that only runs from the pre-draw pass, and a
+     * page that never repaints never asks — so the first swipe of a freshly opened chat page found
+     * the engine still off and produced no preview, while the repaint the swipe itself caused made
+     * every later one work. Walking the first frames here removes that first-swipe penalty.
+     */
+    private fun primeChattingSwipe(activity: Activity) {
+        val decor = activity.window.decorView
+        val deadline = SystemClock.uptimeMillis() + PRIME_TIMEOUT_MS
+        fun step() {
+            if (activity.isFinishing || SystemClock.uptimeMillis() > deadline) return
+            if (chattingSwipeLayout(activity) != null) return
+            decor.postOnAnimation { step() }
+        }
+        decor.post(::step)
+    }
+
     /** Null insets (before the first traversal) count as showing, so the page stays legacy. */
     @RequiresApi(Build.VERSION_CODES.R)
     private fun isChattingImeVisible(activity: Activity): Boolean =
@@ -962,7 +984,7 @@ object PredictiveBackGestures : SwitchFeature() {
                         HostKind.LAUNCHER -> LauncherBackHost(activity)
                         HostKind.CONVERSATION -> ConversationBackHost(activity)
                         HostKind.STANDARD -> StandardBackHost(activity)
-                        HostKind.CHATTING -> ChattingBackHost(activity)
+                        HostKind.CHATTING -> ChattingBackHost(activity).also { primeChattingSwipe(activity) }
                     }
                 val controller = PredictiveBackController.attachTo(activity, host)
                 WeLogger.d(
