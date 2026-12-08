@@ -2,6 +2,7 @@ package dev.kitty.app.activity.settings
 
 import android.content.Context
 import android.os.Build
+import android.os.SystemClock
 import dev.kitty.app.BuildConfig
 import dev.kitty.app.data.KittyDatabase
 import dev.kitty.app.extensions.ExtensionPacks
@@ -15,6 +16,7 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.nio.channels.FileChannel
+import java.nio.channels.FileLock
 import java.nio.file.StandardOpenOption
 import java.security.MessageDigest
 import java.util.UUID
@@ -40,6 +42,10 @@ object BackupCoordinator {
     private const val FORMAT_VERSION = 1
     private const val MANIFEST = "manifest.json"
     private const val DATABASE = "kitty.sqlite"
+
+    /** How long a backup operation waits for the cross-process storage lock. */
+    private const val LOCK_TIMEOUT_MS = 3_000L
+    private const val LOCK_RETRY_MS = 50L
 
     private val managedDirectories =
         listOf(
@@ -543,7 +549,18 @@ object BackupCoordinator {
         val file = File(context.filesDir, ".kitty-storage-operation.lock")
         return FileChannel.open(file.toPath(), StandardOpenOption.CREATE, StandardOpenOption.WRITE)
             .use { channel ->
-                channel.lock().use { block() }
+                // `lock()` waits forever when another process holds it, which left the export
+                // behind a transparent activity that never finished. Give up after a bounded wait
+                // and report it instead of hanging the UI.
+                val deadline = SystemClock.uptimeMillis() + LOCK_TIMEOUT_MS
+                var lock: FileLock? = null
+                while (lock == null) {
+                    lock = runCatching { channel.tryLock() }.getOrNull()
+                    if (lock != null) break
+                    check(SystemClock.uptimeMillis() < deadline) { "另一个进程正在读写备份，请稍后再试" }
+                    Thread.sleep(LOCK_RETRY_MS)
+                }
+                lock!!.use { block() }
             }
     }
 
