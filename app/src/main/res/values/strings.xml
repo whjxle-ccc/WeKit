@@ -260,6 +260,7 @@
     <string name="common_not_provided">Not provided</string>
     <string name="config_export_failed">Export failed!</string>
     <string name="config_export_success">Export successful</string>
+    <string name="config_export_running">Export in progress, please wait…</string>
     <string name="config_import_failed">Import failed!</string>
     <string name="config_import_success">Import successful</string>
     <string name="logs_share_chooser">Share log</string>

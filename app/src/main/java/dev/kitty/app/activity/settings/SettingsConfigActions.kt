@@ -19,6 +19,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -26,7 +27,14 @@ import kotlinx.coroutines.withContext
 
 /** Shared configuration I/O used by both settings engines. */
 object SettingsConfigActions {
+    /** A backup is already running; further taps must not start a second one and fight its lock. */
+    private val exporting = AtomicBoolean(false)
+
     fun export(platformContext: Context) {
+        if (!exporting.compareAndSet(false, true)) {
+            showToast(localizedString(R.string.config_export_running))
+            return
+        }
         // Writing straight into the system Download collection avoids the document picker and the
         // transparent host entirely: on some ROMs that chain never returns, leaving an invisible
         // window over WeChat and a zero-byte file behind.
@@ -34,42 +42,51 @@ object SettingsConfigActions {
             val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
             val name = "kitty-backup-$stamp.kittybackup"
             val temporary = File(platformContext.cacheDir, ".kitty-export-$stamp")
-            val result =
-                runCatching {
-                    BackupCoordinator.create(platformContext, temporary)
-                    WeLogger.d(
-                        "BackupCoordinator",
-                        "export package ready: ${temporary.length()} bytes",
-                    )
-                    val values =
-                        ContentValues().apply {
-                            put(MediaStore.Downloads.DISPLAY_NAME, name)
-                            put(MediaStore.Downloads.MIME_TYPE, "application/octet-stream")
-                            put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+            try {
+                val result =
+                    runCatching {
+                        BackupCoordinator.create(platformContext, temporary)
+                        WeLogger.d(
+                            "BackupCoordinator",
+                            "export package ready: ${temporary.length()} bytes",
+                        )
+                        val values =
+                            ContentValues().apply {
+                                put(MediaStore.Downloads.DISPLAY_NAME, name)
+                                put(MediaStore.Downloads.MIME_TYPE, "application/octet-stream")
+                                put(
+                                    MediaStore.Downloads.RELATIVE_PATH,
+                                    Environment.DIRECTORY_DOWNLOADS,
+                                )
+                            }
+                        val uri =
+                            platformContext.contentResolver.insert(
+                                MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                                values,
+                            ) ?: error("无法在 Download 目录创建文件")
+                        platformContext.contentResolver.openOutputStream(uri)!!.use { output ->
+                            temporary.inputStream().use { it.copyTo(output) }
+                            output.flush()
                         }
-                    val uri =
-                        platformContext.contentResolver.insert(
-                            MediaStore.Downloads.EXTERNAL_CONTENT_URI,
-                            values,
-                        ) ?: error("无法在 Download 目录创建文件")
-                    platformContext.contentResolver.openOutputStream(uri)!!.use { output ->
-                        temporary.inputStream().use { it.copyTo(output) }
-                        output.flush()
+                        WeLogger.d("BackupCoordinator", "export written: $name")
+                        name
                     }
-                    WeLogger.d("BackupCoordinator", "export written: $name")
-                    name
-                }
-            result
-                .onFailure {
-                    WeLogger.e("BackupCoordinator", "failed to export backup", it)
-                    showToast(localizedString(R.string.config_export_failed))
-                }
-                .onSuccess { written ->
-                    showToast(
-                        localizedString(R.string.config_export_success) + " · Download/" + written,
-                    )
-                }
-            temporary.delete()
+                result
+                    .onFailure {
+                        WeLogger.e("BackupCoordinator", "failed to export backup", it)
+                        showToast(localizedString(R.string.config_export_failed))
+                    }
+                    .onSuccess { written ->
+                        showToast(
+                            localizedString(R.string.config_export_success) +
+                                " · Download/" +
+                                written,
+                        )
+                    }
+            } finally {
+                temporary.delete()
+                exporting.set(false)
+            }
         }
     }
 

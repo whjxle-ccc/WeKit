@@ -229,6 +229,7 @@
     <string name="common_not_provided">未提供</string>
     <string name="config_export_failed">导出失败!</string>
     <string name="config_export_success">导出成功</string>
+    <string name="config_export_running">正在导出，请稍候…</string>
     <string name="config_import_failed">导入失败!</string>
     <string name="config_import_success">导入成功</string>
     <string name="logs_share_chooser">分享日志</string>
