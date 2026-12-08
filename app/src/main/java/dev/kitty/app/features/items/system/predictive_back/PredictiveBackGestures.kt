@@ -730,6 +730,12 @@ object PredictiveBackGestures : SwitchFeature() {
         val launcher = LauncherUI.getInstance() ?: return
         runCatching {
                 if (launcher.isFinishing || launcher.isDestroyed) return@runCatching
+                // Right after a cold start the home page may not have finished its first layout.
+                // Collapsing its chat then leaves the restored header row laid out but never drawn —
+                // the blank strip visible in the preview — because the standalone chat covers the
+                // page before it repaints. Skipping the collapse in that case only costs the
+                // home-page preview, and the swipe falls back to the chat page underneath.
+                if (!launcher.window.decorView.isLaidOut) return@runCatching
                 if (!isLauncherChatForeground(launcher)) return@runCatching
                 launcher
                     .reflekt()
