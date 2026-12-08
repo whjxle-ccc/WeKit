@@ -33,6 +33,7 @@ import dev.kitty.app.dex.dsl.dexMethodFrom
 import dev.kitty.app.features.api.core.WeMessageApi
 import dev.kitty.app.features.api.core.WeServiceApi
 import dev.kitty.app.features.api.core.models.MessageInfo
+import dev.kitty.app.features.api.core.models.MessageType
 import dev.kitty.app.features.api.ui.WeChatMessageViewApi
 import dev.kitty.app.features.core.ClickableFeature
 import dev.kitty.app.features.core.FeatureCategoryIds
@@ -91,6 +92,23 @@ object SwipeMessageOperations : ClickableFeature(), WeChatMessageViewApi.ICreate
 
     // When true, the secondary (non-quote) swipe action is "edit" instead of "repeat".
     private var useEditInsteadOfRepeat by prefOption("swipe_secondary_action_edit", false)
+
+    /**
+     * Messages with nothing to act on: system notices, call records and recall prompts. Swipes are
+     * ignored on them in both directions — quoting or repeating them makes no sense.
+     */
+    @Suppress("DEPRECATION")
+    private val nonSwipeableTypes =
+        setOf(
+            MessageType.SYSTEM,
+            MessageType.SYSTEM_NOTICE,
+            MessageType.SYSTEM_LOCATION,
+            MessageType.VOIP,
+            MessageType.VOIP_NOTIFY,
+            MessageType.VOIP_INVITE,
+            MessageType.RECALL,
+            MessageType.SERVICE,
+        )
 
     // com.tencent.mm.ui.chatting.viewitems.ChattingItemContainer (obfuscated: xg / li). This
     // RelativeLayout is the SHARED root of every message item type (each ChattingItem.F() wraps its
@@ -566,6 +584,7 @@ object SwipeMessageOperations : ClickableFeature(), WeChatMessageViewApi.ICreate
 
     private fun detectDragDirection(dx: Float, dy: Float, s: SwipeState): DragDirection? {
         if (abs(dx) <= s.touchSlop || abs(dx) <= abs(dy)) return null
+        if (s.msgInfo?.type in nonSwipeableTypes) return null
         val dir = if (dx < 0) DragDirection.LEFT else DragDirection.RIGHT
         if (!isSecondaryDirection(dir)) return dir // Quote side: always active.
         // The secondary direction is gated by the master toggle only. Some message types can never
