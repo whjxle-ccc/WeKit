@@ -31,10 +31,11 @@ object SettingsConfigActions {
     private val exporting = AtomicBoolean(false)
 
     fun export(platformContext: Context) {
-        if (!exporting.compareAndSet(false, true)) {
-            showToast(localizedString(R.string.config_export_running))
-            return
-        }
+        val started = exporting.compareAndSet(false, true)
+        // Packaging a few hundred megabytes takes long enough that a silent start reads as a
+        // dropped tap, so acknowledge every tap; only the first one actually starts a backup.
+        showToast(localizedString(R.string.config_export_running))
+        if (!started) return
         // Writing straight into the system Download collection avoids the document picker and the
         // transparent host entirely: on some ROMs that chain never returns, leaving an invisible
         // window over WeChat and a zero-byte file behind.
