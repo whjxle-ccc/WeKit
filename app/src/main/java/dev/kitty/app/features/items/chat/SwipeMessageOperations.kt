@@ -689,7 +689,10 @@ object SwipeMessageOperations : ClickableFeature(), WeChatMessageViewApi.ICreate
 
     private fun onSwipeRepeat(view: View, s: SwipeState) {
         val msgInfo = s.msgInfo ?: return
-        if (!enableSecondary || !RepeatMessages.isSupported(msgInfo)) return
+        if (!enableSecondary) return
+        // No type filter here: a swipe that already animated to this side must produce a result.
+        // repeatMessage reports unsupported types itself (log + "复读失败" toast) instead of the
+        // gesture ending in silence.
 
         val context = view.context
         CoroutineScope(Dispatchers.IO).launch {
