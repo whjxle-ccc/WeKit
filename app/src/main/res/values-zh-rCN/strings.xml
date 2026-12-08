@@ -260,7 +260,7 @@
     <string name="settings_rerun_dex_resolution_summary">清除全部 Dex 缓存并重新解析所有功能，完成后重启微信</string>
     <string name="settings_section_configuration">配置</string>
     <string name="settings_export_config_title">导出完整备份</string>
-    <string name="settings_export_config_summary">导出 Room 数据库、脚本文件和 Python 数据</string>
+    <string name="settings_export_config_summary">包含全部功能开关与模块设置，以及脚本文件和 Python 数据</string>
     <string name="settings_import_config_title">导入完整备份</string>
     <string name="settings_import_config_summary">校验备份后替换全部模块数据并重启微信</string>
     <string name="settings_clear_config_title">清除数据</string>

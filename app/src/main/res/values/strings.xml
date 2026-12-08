@@ -291,7 +291,7 @@
     <string name="settings_rerun_dex_resolution_summary">Clear all Dex caches, resolve every feature again, then restart WeChat</string>
     <string name="settings_section_configuration">Configuration</string>
     <string name="settings_export_config_title">Export full backup</string>
-    <string name="settings_export_config_summary">Export the Room database, scripts and Python data</string>
+    <string name="settings_export_config_summary">Includes every feature toggle and module setting, plus scripts and Python data</string>
     <string name="settings_import_config_title">Import full backup</string>
     <string name="settings_import_config_summary">Replace all module data from a verified backup and restart WeChat</string>
     <string name="settings_clear_config_title">Clear data</string>

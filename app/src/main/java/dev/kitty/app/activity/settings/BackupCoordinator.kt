@@ -47,6 +47,9 @@ object BackupCoordinator {
     private const val LOCK_TIMEOUT_MS = 3_000L
     private const val LOCK_RETRY_MS = 50L
 
+    /** SQLite lock wait for the snapshot; WeChat keeps a writer busy, so keep it short. */
+    private const val BUSY_TIMEOUT_MS = 3_000L
+
     private val managedDirectories =
         listOf(
             "assets",
@@ -429,9 +432,10 @@ object BackupCoordinator {
     }
 
     private fun snapshotDatabase(source: File, destination: File) {
-        // Checkpoint first, and fail if SQLite reports a busy writer. VACUUM INTO then takes a
-        // consistent SQLite snapshot while holding the required lock; copying the main file
-        // directly is unsafe because another process may append to the WAL between the two steps.
+        // VACUUM INTO reads a consistent snapshot including the WAL, so copying the main file is
+        // avoided. The checkpoint is only housekeeping and must not decide whether the export
+        // works: TRUNCATE waits for every writer to leave, which never happens while WeChat is
+        // running, so the export would always fail after the busy timeout. PASSIVE never waits.
         val sqlite =
             android.database.sqlite.SQLiteDatabase.openDatabase(
                 source.absolutePath,
@@ -439,11 +443,11 @@ object BackupCoordinator {
                 android.database.sqlite.SQLiteDatabase.OPEN_READWRITE,
             )
         sqlite.use { db ->
-            db.rawQuery("PRAGMA busy_timeout=10000", null).use { it.moveToFirst() }
-            db.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use { cursor ->
-                check(cursor.moveToFirst()) { "无法执行 SQLite WAL checkpoint" }
-                check(cursor.getInt(0) == 0) { "SQLite WAL checkpoint 被写入者阻塞" }
-            }
+            // WeChat writes this database constantly, so the checkpoint below usually has to wait
+            // for a writer. Ten seconds of that reads as a frozen screen behind the transparent
+            // host; give up sooner and report it instead.
+            db.rawQuery("PRAGMA busy_timeout=$BUSY_TIMEOUT_MS", null).use { it.moveToFirst() }
+            db.rawQuery("PRAGMA wal_checkpoint(PASSIVE)", null).use { it.moveToFirst() }
             destination.delete()
             val escaped = destination.absolutePath.replace("'", "''")
             db.execSQL("VACUUM INTO '$escaped'")
