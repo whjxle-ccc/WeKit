@@ -567,18 +567,11 @@ object SwipeMessageOperations : ClickableFeature(), WeChatMessageViewApi.ICreate
     private fun detectDragDirection(dx: Float, dy: Float, s: SwipeState): DragDirection? {
         if (abs(dx) <= s.touchSlop || abs(dx) <= abs(dy)) return null
         val dir = if (dx < 0) DragDirection.LEFT else DragDirection.RIGHT
-        return if (isSecondaryDirection(dir)) {
-            // Secondary direction: gated by the master toggle, then by per-action type support.
-            if (!enableSecondary) {
-                null
-            } else if (useEditInsteadOfRepeat) {
-                if (s.msgInfo?.type?.isText == true) dir else null
-            } else {
-                if (s.msgInfo?.let(RepeatMessages::isSupported) == true) dir else null
-            }
-        } else {
-            dir // Quote side: always active.
-        }
+        if (!isSecondaryDirection(dir)) return dir // Quote side: always active.
+        // The secondary direction is gated by the master toggle only. Some message types can never
+        // perform the action, but blocking the gesture left those messages dead under the finger;
+        // let the swipe happen and report the outcome when the action actually runs.
+        return if (enableSecondary) dir else null
     }
 
     override fun onClick(context: ComponentActivity) {
