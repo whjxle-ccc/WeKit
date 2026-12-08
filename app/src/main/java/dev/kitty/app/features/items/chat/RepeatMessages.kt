@@ -125,8 +125,21 @@ object RepeatMessages : SwitchFeature(), WeChatMessageContextMenuApi.IMenuItemsP
             }
 
             else -> {
-                WeLogger.w(TAG, "repeat: unsupported message type ${msgInfo.typeCode}")
-                false
+                // WeChat encodes some appmsg variants as `(subtype shl 16) or 49`, e.g. file
+                // messages arrive as 1090519089, which no enum value matches. Their content is the
+                // same appmsg XML, so replay it the way the APP branch does.
+                val content = msgInfo.actualContent
+                if (content.trimStart().startsWith("<")) {
+                    val sent = WeMessageApi.sendXmlAppMsg(msgInfo.talker, content)
+                    WeLogger.i(
+                        TAG,
+                        "repeat type ${msgInfo.typeCode} as appmsg xml: accepted=$sent",
+                    )
+                    sent
+                } else {
+                    WeLogger.w(TAG, "repeat: unsupported message type ${msgInfo.typeCode}")
+                    false
+                }
             }
         }
     }
