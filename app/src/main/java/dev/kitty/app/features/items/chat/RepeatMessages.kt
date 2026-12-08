@@ -100,8 +100,15 @@ object RepeatMessages : SwitchFeature(), WeChatMessageContextMenuApi.IMenuItemsP
                 repeatEmoji(msgInfo)
             }
 
-            MessageType.APP -> {
-                WeMessageApi.sendXmlAppMsg(msgInfo.talker, msgInfo.actualContent)
+            // Links, mini programs, files, cards and locations all carry their content as XML;
+            // replaying that XML is the same path WeChat uses when the message is forwarded.
+            MessageType.APP,
+            MessageType.CARD,
+            MessageType.LOCATION,
+            MessageType.SYSTEM_LOCATION -> {
+                val sent = WeMessageApi.sendXmlAppMsg(msgInfo.talker, msgInfo.actualContent)
+                WeLogger.i(TAG, "repeat xml message: type=${msgInfo.typeCode} accepted=$sent")
+                sent
             }
 
             MessageType.QUOTE -> {
@@ -118,6 +125,7 @@ object RepeatMessages : SwitchFeature(), WeChatMessageContextMenuApi.IMenuItemsP
             }
 
             else -> {
+                WeLogger.w(TAG, "repeat: unsupported message type ${msgInfo.typeCode}")
                 false
             }
         }
