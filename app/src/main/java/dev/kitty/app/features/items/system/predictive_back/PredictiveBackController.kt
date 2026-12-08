@@ -113,7 +113,13 @@ private constructor(
             WeLogger.d(TAG, "no preview on ${activity.javaClass.name}: ${host.describe()}")
             return
         }
-        driver = ChatSwipeDriver.start(layout, layout.targetContentView)
+        driver =
+            ChatSwipeDriver.start(layout, layout.targetContentView)
+                ?: // A page whose gesture switch was just turned back on rejects the first
+                // synthetic stream and accepts the next one, which is why a second swipe worked.
+                // The failed attempt already cancelled itself, so retrying here keeps the
+                // behaviour to one swipe without leaving the engine displaced.
+                ChatSwipeDriver.start(layout, layout.targetContentView)
     }
 
     private fun endGesture() {
